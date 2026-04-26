@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Relatórios</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.rep-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:18px; cursor:pointer; transition:all .15s; display:flex; flex-direction:column; gap:10px; }
+.rep-card:hover { border-color:var(--gold); transform:translateY(-2px); box-shadow:0 8px 24px rgba(0,0,0,0.06); }
+.rep-ic { width:44px; height:44px; border-radius:11px; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.rep-title { font-size:14px; font-weight:700; color:var(--dark); }
+.rep-desc { font-size:12px; color:var(--muted); line-height:1.5; }
+.rep-meta { display:flex; gap:6px; flex-wrap:wrap; margin-top:4px; }
+.rep-foot { display:flex; align-items:center; justify-content:space-between; padding-top:10px; border-top:1px solid var(--border); font-size:11px; color:var(--muted); }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('relatorios'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Relatórios</div><div class="page-sub">Relatórios prontos e personalizados para análise e exportação</div></div>
+    <button class="btn-sm btn-dark">+ Criar relatório</button>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-gold"><div class="kpi-label">Relatórios salvos</div><div class="kpi-val">24</div></div>
+    <div class="kpi c-green"><div class="kpi-label">Agendados</div><div class="kpi-val">8</div><div class="kpi-sub">Envio automático</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Compartilhados</div><div class="kpi-val">12</div><div class="kpi-sub">Com a equipe</div></div>
+    <div class="kpi c-purple"><div class="kpi-label">Exportações no mês</div><div class="kpi-val">156</div></div>
+  </div>
+
+  <div class="sec-hd"><div><div class="sec-title">📊 Relatórios prontos</div><div class="sec-sub">Templates baseados nos dados da sua operação</div></div></div>
+  <div class="g3">
+    <div class="rep-card"><div class="rep-ic" style="background:var(--gold-light);">📈</div><div class="rep-title">Performance mensal</div><div class="rep-desc">Score, NPS, evolução por loja e canal — comparação com mês anterior.</div><div class="rep-meta"><span class="badge info">Auto</span><span class="badge neutral">12 páginas</span></div><div class="rep-foot"><span>Atualizado hoje</span><span>📥 PDF · XLSX</span></div></div>
+    <div class="rep-card"><div class="rep-ic" style="background:var(--green-soft);">🛤</div><div class="rep-title">Análise da jornada</div><div class="rep-desc">Cada uma das 6 etapas — pontos fortes, gargalos e recomendações.</div><div class="rep-meta"><span class="badge info">Auto</span><span class="badge neutral">8 páginas</span></div><div class="rep-foot"><span>Atualizado ontem</span><span>📥 PDF</span></div></div>
+    <div class="rep-card"><div class="rep-ic" style="background:var(--red-light);">🚨</div><div class="rep-title">Alertas e críticas</div><div class="rep-desc">Avaliações &lt; 50%, problemas recorrentes e SLA de resposta.</div><div class="rep-meta"><span class="badge warn">Crítico</span></div><div class="rep-foot"><span>Atualizado hoje</span><span>📥 PDF</span></div></div>
+    <div class="rep-card"><div class="rep-ic" style="background:var(--blue-light);">💬</div><div class="rep-title">Canal Digital</div><div class="rep-desc">WhatsApp, Instagram, Facebook, Telefone — volume, tempo e qualidade.</div><div class="rep-meta"><span class="badge info">Auto</span></div><div class="rep-foot"><span>Atualizado 2h</span><span>📥 PDF · XLSX</span></div></div>
+    <div class="rep-card"><div class="rep-ic" style="background:var(--purple-light);">🏢</div><div class="rep-title">Comparativo entre lojas</div><div class="rep-desc">Ranking, variabilidade entre unidades e benchmarks internos.</div><div class="rep-meta"><span class="badge neutral">5 lojas</span></div><div class="rep-foot"><span>Atualizado hoje</span><span>📥 PDF</span></div></div>
+    <div class="rep-card"><div class="rep-ic" style="background:var(--gold-light);">👥</div><div class="rep-title">Equipe & atendimento</div><div class="rep-desc">Notas por dimensão de atendimento, evolução e ações sugeridas.</div><div class="rep-foot"><span>Atualizado ontem</span><span>📥 PDF</span></div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">📅 Agendados</div><div class="card-sub">Envio automático por e-mail</div></div></div>
+      <table class="tbl">
+        <thead><tr><th>Relatório</th><th>Frequência</th><th>Próximo envio</th><th>Destinatários</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Performance semanal</strong></td><td>Toda segunda</td><td>29/abr 08:00</td><td>5 pessoas</td></tr>
+          <tr><td><strong>Alertas críticos</strong></td><td>Diário</td><td>Amanhã 07:00</td><td>3 pessoas</td></tr>
+          <tr><td><strong>Resumo executivo</strong></td><td>1º do mês</td><td>01/mai 06:00</td><td>2 pessoas</td></tr>
+          <tr><td><strong>Comparativo lojas</strong></td><td>Quinzenal</td><td>05/mai</td><td>4 pessoas</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">📁 Histórico recente</div><div class="card-sub">Últimas exportações</div></div></div>
+      <table class="tbl">
+        <thead><tr><th>Arquivo</th><th>Tipo</th><th>Por</th><th>Data</th></tr></thead>
+        <tbody>
+          <tr><td>Performance_Abr2024.pdf</td><td><span class="badge info">PDF</span></td><td>Diego</td><td>Hoje 14:32</td></tr>
+          <tr><td>Jornada_Q1.xlsx</td><td><span class="badge pos">XLSX</span></td><td>Marina</td><td>Hoje 11:08</td></tr>
+          <tr><td>Alertas_Semanal.pdf</td><td><span class="badge info">PDF</span></td><td>Sistema</td><td>Ontem 08:00</td></tr>
+          <tr><td>Lojas_Compare.pdf</td><td><span class="badge info">PDF</span></td><td>Diego</td><td>2 dias</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

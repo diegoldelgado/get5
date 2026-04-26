@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Plano e cobrança</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.crumb { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); margin-bottom:10px; }
+.crumb a { color:var(--muted); text-decoration:none; }
+.crumb a:hover { color:var(--gold); }
+.cfg-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:18px; overflow-x:auto; }
+.cfg-tab { padding:11px 16px; font-size:12px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; cursor:pointer; white-space:nowrap; text-decoration:none; transition:all .13s; }
+.cfg-tab:hover { color:var(--dark); }
+.cfg-tab.active { color:var(--dark); border-bottom-color:var(--gold); }
+.plan-cur { background:linear-gradient(135deg, var(--dark), #3a2f44); color:#fff; border-radius:18px; padding:26px; display:grid; grid-template-columns:2fr 1fr; gap:24px; }
+.plan-name { font-size:11px; font-weight:700; color:var(--gold); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:6px; }
+.plan-tier { font-size:32px; font-weight:800; line-height:1; }
+.plan-price { font-size:16px; color:rgba(255,255,255,0.6); margin-top:8px; }
+.plan-price strong { color:#fff; font-size:22px; font-weight:800; }
+.plan-meta { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px; }
+.plan-meta-l { font-size:10px; color:rgba(255,255,255,0.5); text-transform:uppercase; letter-spacing:0.07em; }
+.plan-meta-v { font-size:14px; font-weight:700; margin-top:3px; }
+.plan-actions { display:flex; flex-direction:column; gap:8px; align-items:flex-end; justify-content:center; }
+.usage-row { padding:14px 18px; border-bottom:1px solid var(--border); }
+.usage-row:last-child { border-bottom:none; }
+.usage-top { display:flex; justify-content:space-between; font-size:12px; margin-bottom:6px; }
+.tier-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:20px; display:flex; flex-direction:column; gap:14px; position:relative; }
+.tier-card.cur { border:2px solid var(--gold); background:var(--gold-light); }
+.tier-card.rec::before { content:'Recomendado'; position:absolute; top:-10px; left:20px; background:var(--green); color:#fff; font-size:10px; font-weight:700; padding:3px 10px; border-radius:99px; text-transform:uppercase; letter-spacing:0.05em; }
+.tier-name { font-size:14px; font-weight:800; }
+.tier-price { font-size:24px; font-weight:800; }
+.tier-price small { font-size:13px; color:var(--muted); font-weight:500; }
+.tier-feat { font-size:12px; color:var(--mid); display:flex; align-items:flex-start; gap:7px; }
+.tier-feat::before { content:'✓'; color:var(--green-dark); font-weight:800; }
+.tier-feat.no { color:var(--muted); }
+.tier-feat.no::before { content:'—'; color:var(--muted); }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('gestao'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div>
+    <div class="crumb"><a href="get5-gestao.html">Gestão</a> › <a href="get5-gestao.html">Configurações</a> › <span style="color:var(--dark);font-weight:600;">Plano e cobrança</span></div>
+    <div class="page-hd">
+      <div><div class="page-title">Plano e cobrança</div><div class="page-sub">Assinatura, uso, faturamento e método de pagamento</div></div>
+    </div>
+  </div>
+
+  <nav class="cfg-tabs">
+    <a class="cfg-tab" href="get5-cfg-modelos.html">📋 Modelos</a>
+    <a class="cfg-tab" href="get5-cfg-jornada.html">🛤 Etapas da jornada</a>
+    <a class="cfg-tab" href="get5-cfg-integracoes.html">📲 Integrações</a>
+    <a class="cfg-tab" href="get5-cfg-alertas.html">🔔 Alertas</a>
+    <a class="cfg-tab active" href="get5-cfg-plano.html">💳 Plano e cobrança</a>
+  </nav>
+
+  <div class="plan-cur">
+    <div>
+      <div class="plan-name">Plano atual</div>
+      <div class="plan-tier">Pro</div>
+      <div class="plan-price"><strong>R$ 480</strong> / mês · cobrança mensal</div>
+      <div class="plan-meta">
+        <div><div class="plan-meta-l">Próxima cobrança</div><div class="plan-meta-v">05 de maio · R$ 480,00</div></div>
+        <div><div class="plan-meta-l">Membro desde</div><div class="plan-meta-v">15 de janeiro de 2024</div></div>
+        <div><div class="plan-meta-l">Lojas inclusas</div><div class="plan-meta-v">5 (4 em uso)</div></div>
+        <div><div class="plan-meta-l">Avaliações/mês</div><div class="plan-meta-v">200 (142 usadas)</div></div>
+      </div>
+    </div>
+    <div class="plan-actions">
+      <button class="btn-sm btn-gold">⬆ Mudar plano</button>
+      <button class="btn-sm" style="background:transparent;color:#fff;border-color:rgba(255,255,255,0.25);">📥 Baixar fatura</button>
+      <button class="btn-sm" style="background:transparent;color:rgba(255,255,255,0.6);border-color:rgba(255,255,255,0.15);">Cancelar plano</button>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">📊 Uso no ciclo atual</div><div class="card-sub">05 abr → 04 mai</div></div></div>
+      <div class="usage-row"><div class="usage-top"><span>Avaliações realizadas</span><strong>142 / 200</strong></div><div class="bar-track"><div class="bar-fill" style="width:71%;background:var(--green);"></div></div><div style="font-size:10px;color:var(--muted);margin-top:3px;">71% · 58 disponíveis</div></div>
+      <div class="usage-row"><div class="usage-top"><span>Lojas conectadas</span><strong>4 / 5</strong></div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--gold);"></div></div></div>
+      <div class="usage-row"><div class="usage-top"><span>Membros da equipe</span><strong>8 / 10</strong></div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--gold);"></div></div></div>
+      <div class="usage-row"><div class="usage-top"><span>Armazenamento (fotos)</span><strong>3.2 / 10 GB</strong></div><div class="bar-track"><div class="bar-fill" style="width:32%;background:var(--blue);"></div></div></div>
+      <div class="usage-row"><div class="usage-top"><span>Mensagens digitais</span><strong>1.281 / ilimitado</strong></div><div class="bar-track"><div class="bar-fill" style="width:18%;background:var(--purple);"></div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">💳 Pagamento e faturamento</div></div></div>
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+        <div class="usage-top"><span style="font-weight:700;">Método de pagamento</span><button class="btn-sm">Alterar</button></div>
+        <div style="display:flex;align-items:center;gap:10px;margin-top:8px;padding:12px;background:var(--surface);border-radius:10px;">
+          <div style="width:40px;height:28px;background:var(--dark);border-radius:5px;display:flex;align-items:center;justify-content:center;color:var(--gold);font-weight:800;font-size:11px;">VISA</div>
+          <div style="flex:1;"><div style="font-size:13px;font-weight:700;">Visa •••• 4218</div><div style="font-size:11px;color:var(--muted);">Validade 09/2027 · Diego Souza</div></div>
+        </div>
+      </div>
+      <div style="padding:14px 18px;border-bottom:1px solid var(--border);">
+        <div class="usage-top"><span style="font-weight:700;">Dados de faturamento</span><button class="btn-sm">Editar</button></div>
+        <div style="font-size:12px;color:var(--mid);margin-top:6px;line-height:1.6;">Padaria Real LTDA<br>CNPJ 12.345.678/0001-99<br>Av. Paulista, 1234 — São Paulo, SP</div>
+      </div>
+      <div style="padding:14px 18px;">
+        <div class="usage-top" style="margin-bottom:6px;"><span style="font-weight:700;">Histórico de faturas</span><button class="btn-sm">Ver todas</button></div>
+        <table class="tbl">
+          <tbody>
+            <tr><td>Abr 2024</td><td>R$ 480,00</td><td><span class="badge pos">Paga</span></td><td><button class="btn-sm">📥 PDF</button></td></tr>
+            <tr><td>Mar 2024</td><td>R$ 480,00</td><td><span class="badge pos">Paga</span></td><td><button class="btn-sm">📥 PDF</button></td></tr>
+            <tr><td>Fev 2024</td><td>R$ 380,00</td><td><span class="badge pos">Paga</span></td><td><button class="btn-sm">📥 PDF</button></td></tr>
+            <tr><td>Jan 2024</td><td>R$ 380,00</td><td><span class="badge pos">Paga</span></td><td><button class="btn-sm">📥 PDF</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec-hd"><div><div class="sec-title">📦 Compare planos</div><div class="sec-sub">Mude a qualquer momento — sem multa</div></div></div>
+  <div class="g3">
+    <div class="tier-card">
+      <div><div class="tier-name">Starter</div><div style="font-size:11px;color:var(--muted);">Para começar</div></div>
+      <div class="tier-price">R$ 180<small>/mês</small></div>
+      <div class="tier-feat">1 loja</div>
+      <div class="tier-feat">50 avaliações/mês</div>
+      <div class="tier-feat">3 membros</div>
+      <div class="tier-feat">Canal presencial</div>
+      <div class="tier-feat no">Canal digital</div>
+      <div class="tier-feat no">Concorrência</div>
+      <div class="tier-feat no">Pesquisa de clima</div>
+      <button class="btn-sm">Mudar para Starter</button>
+    </div>
+    <div class="tier-card cur">
+      <div><div class="tier-name">Pro · seu plano</div><div style="font-size:11px;color:var(--muted);">Operação multi-loja</div></div>
+      <div class="tier-price">R$ 480<small>/mês</small></div>
+      <div class="tier-feat">5 lojas</div>
+      <div class="tier-feat">200 avaliações/mês</div>
+      <div class="tier-feat">10 membros</div>
+      <div class="tier-feat">Presencial + Digital</div>
+      <div class="tier-feat">Concorrência</div>
+      <div class="tier-feat">Pesquisa de clima</div>
+      <div class="tier-feat no">API customizada</div>
+      <button class="btn-sm" disabled style="opacity:0.5;">Plano atual</button>
+    </div>
+    <div class="tier-card rec">
+      <div><div class="tier-name">Enterprise</div><div style="font-size:11px;color:var(--muted);">Redes e franquias</div></div>
+      <div class="tier-price">R$ 1.280<small>/mês</small></div>
+      <div class="tier-feat">Lojas ilimitadas</div>
+      <div class="tier-feat">Avaliações ilimitadas</div>
+      <div class="tier-feat">Membros ilimitados</div>
+      <div class="tier-feat">Tudo do Pro</div>
+      <div class="tier-feat">API customizada</div>
+      <div class="tier-feat">Onboarding dedicado</div>
+      <div class="tier-feat">SLA prioritário</div>
+      <button class="btn-sm btn-dark">⬆ Mudar para Enterprise</button>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

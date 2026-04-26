@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Etapas da jornada</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.crumb { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); margin-bottom:10px; }
+.crumb a { color:var(--muted); text-decoration:none; }
+.crumb a:hover { color:var(--gold); }
+.cfg-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:18px; overflow-x:auto; }
+.cfg-tab { padding:11px 16px; font-size:12px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; cursor:pointer; white-space:nowrap; text-decoration:none; transition:all .13s; }
+.cfg-tab:hover { color:var(--dark); }
+.cfg-tab.active { color:var(--dark); border-bottom-color:var(--gold); }
+.j-flow { display:grid; grid-template-columns:repeat(6,1fr); gap:0; padding:18px; }
+.j-step { padding:14px 12px; border-right:1px solid var(--border); position:relative; cursor:pointer; transition:all .13s; }
+.j-step:last-child { border-right:none; }
+.j-step:hover { background:var(--surface); }
+.j-step.sel { background:var(--gold-light); }
+.j-step-num { font-size:10px; font-weight:700; color:var(--muted); margin-bottom:4px; }
+.j-step-ic { font-size:24px; margin-bottom:8px; }
+.j-step-name { font-size:13px; font-weight:800; }
+.j-step-meta { font-size:10px; color:var(--muted); margin-top:4px; }
+.det-row { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); align-items:center; }
+.det-row:last-child { border-bottom:none; }
+.det-handle { color:var(--muted); cursor:grab; }
+.det-name { font-size:13px; font-weight:600; flex:1; }
+.det-meta { font-size:11px; color:var(--muted); }
+.toggle { width:36px; height:20px; background:var(--green); border-radius:99px; position:relative; cursor:pointer; flex-shrink:0; }
+.toggle::after { content:''; position:absolute; top:2px; left:18px; width:16px; height:16px; border-radius:50%; background:#fff; transition:all .15s; }
+.toggle.off { background:var(--border); }
+.toggle.off::after { left:2px; }
+.field-grp { padding:14px 18px; }
+.field-lb { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px; }
+.field-in { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:8px; font-family:inherit; font-size:13px; }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('gestao'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div>
+    <div class="crumb"><a href="get5-gestao.html">Gestão</a> › <a href="get5-gestao.html">Configurações</a> › <span style="color:var(--dark);font-weight:600;">Etapas da jornada</span></div>
+    <div class="page-hd">
+      <div><div class="page-title">Etapas da jornada</div><div class="page-sub">As 6 etapas que compõem a experiência do cliente — usadas em todos os modelos presenciais</div></div>
+      <button class="btn-sm btn-dark">💾 Salvar alterações</button>
+    </div>
+  </div>
+
+  <nav class="cfg-tabs">
+    <a class="cfg-tab" href="get5-cfg-modelos.html">📋 Modelos</a>
+    <a class="cfg-tab active" href="get5-cfg-jornada.html">🛤 Etapas da jornada</a>
+    <a class="cfg-tab" href="get5-cfg-integracoes.html">📲 Integrações</a>
+    <a class="cfg-tab" href="get5-cfg-alertas.html">🔔 Alertas</a>
+    <a class="cfg-tab" href="get5-cfg-plano.html">💳 Plano e cobrança</a>
+  </nav>
+
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">🛤 Fluxo da jornada</div><div class="card-sub">Clique em uma etapa para configurar. Arraste para reordenar.</div></div></div>
+    <div class="j-flow">
+      <div class="j-step"><div class="j-step-num">ETAPA 1</div><div class="j-step-ic">🚪</div><div class="j-step-name">Chegada</div><div class="j-step-meta">5 itens · 1 obrig.</div></div>
+      <div class="j-step"><div class="j-step-num">ETAPA 2</div><div class="j-step-ic">⏱</div><div class="j-step-name">Espera</div><div class="j-step-meta">3 itens · 1 obrig.</div></div>
+      <div class="j-step sel"><div class="j-step-num">ETAPA 3</div><div class="j-step-ic">👥</div><div class="j-step-name">Atendimento</div><div class="j-step-meta">6 itens · 2 obrig.</div></div>
+      <div class="j-step"><div class="j-step-num">ETAPA 4</div><div class="j-step-ic">🥖</div><div class="j-step-name">Consumo</div><div class="j-step-meta">5 itens · 2 obrig.</div></div>
+      <div class="j-step"><div class="j-step-num">ETAPA 5</div><div class="j-step-ic">💳</div><div class="j-step-name">Pagamento</div><div class="j-step-meta">4 itens · 1 obrig.</div></div>
+      <div class="j-step"><div class="j-step-num">ETAPA 6</div><div class="j-step-ic">👋</div><div class="j-step-name">Saída</div><div class="j-step-meta">5 itens · 1 obrig.</div></div>
+    </div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">👥 Etapa 3 · Atendimento</div><div class="card-sub">Itens avaliáveis nesta etapa</div></div><button class="btn-sm">+ Item</button></div>
+      <div class="det-row"><span class="det-handle">⋮⋮</span><div style="flex:1;"><div class="det-name">Cordialidade do atendente</div><div class="det-meta">Estrelas 1-5 · Obrigatório</div></div><span class="badge pos">Ativo</span><div class="toggle"></div></div>
+      <div class="det-row"><span class="det-handle">⋮⋮</span><div style="flex:1;"><div class="det-name">Conhecimento do cardápio</div><div class="det-meta">Estrelas 1-5</div></div><span class="badge pos">Ativo</span><div class="toggle"></div></div>
+      <div class="det-row"><span class="det-handle">⋮⋮</span><div style="flex:1;"><div class="det-name">Sugestão de produtos</div><div class="det-meta">Sim/Não</div></div><span class="badge pos">Ativo</span><div class="toggle"></div></div>
+      <div class="det-row"><span class="det-handle">⋮⋮</span><div style="flex:1;"><div class="det-name">Postura da equipe entre si</div><div class="det-meta">Estrelas 1-5 · Obrigatório</div></div><span class="badge pos">Ativo</span><div class="toggle"></div></div>
+      <div class="det-row"><span class="det-handle">⋮⋮</span><div style="flex:1;"><div class="det-name">Tempo de atendimento</div><div class="det-meta">Cronômetro</div></div><span class="badge neutral">Inativo</span><div class="toggle off"></div></div>
+      <div class="det-row"><span class="det-handle">⋮⋮</span><div style="flex:1;"><div class="det-name">Comentário aberto</div><div class="det-meta">Texto livre</div></div><span class="badge pos">Ativo</span><div class="toggle"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">⚙️ Configurações da etapa</div></div></div>
+      <div class="field-grp"><div class="field-lb">Nome da etapa</div><input class="field-in" value="Atendimento"></div>
+      <div class="field-grp"><div class="field-lb">Descrição</div><input class="field-in" value="Interação direta entre equipe e cliente"></div>
+      <div class="field-grp"><div class="field-lb">Ícone</div><div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button class="btn-sm" style="background:var(--gold);">👥</button>
+        <button class="btn-sm">🤝</button><button class="btn-sm">💬</button><button class="btn-sm">😊</button>
+      </div></div>
+      <div class="field-grp"><div class="field-lb">Peso no score consolidado</div>
+        <div style="display:flex;align-items:center;gap:10px;"><input type="range" min="0" max="100" value="25" style="flex:1;"><strong style="width:42px;">25%</strong></div>
+        <div class="det-meta" style="margin-top:4px;">Distribua os 100% entre as 6 etapas</div>
+      </div>
+      <div class="field-grp"><div class="field-lb">Pode ser pulada?</div><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mid);"><div class="toggle off"></div>Avaliador é obrigado a preencher</div></div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

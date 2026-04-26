@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Alertas e notificações</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.crumb { display:flex; align-items:center; gap:6px; font-size:11px; color:var(--muted); margin-bottom:10px; }
+.crumb a { color:var(--muted); text-decoration:none; }
+.crumb a:hover { color:var(--gold); }
+.cfg-tabs { display:flex; gap:0; border-bottom:1px solid var(--border); margin-bottom:18px; overflow-x:auto; }
+.cfg-tab { padding:11px 16px; font-size:12px; font-weight:600; color:var(--muted); border-bottom:2px solid transparent; cursor:pointer; white-space:nowrap; text-decoration:none; transition:all .13s; }
+.cfg-tab:hover { color:var(--dark); }
+.cfg-tab.active { color:var(--dark); border-bottom-color:var(--gold); }
+.rule-card { background:var(--white); border:1px solid var(--border); border-radius:12px; padding:16px; display:flex; gap:14px; align-items:flex-start; }
+.rule-ic { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; font-size:18px; flex-shrink:0; }
+.rule-title { font-size:14px; font-weight:800; }
+.rule-desc { font-size:12px; color:var(--muted); margin-top:4px; line-height:1.5; }
+.rule-when { display:inline-flex; align-items:center; gap:6px; padding:4px 9px; border-radius:6px; background:var(--surface); font-size:11px; font-weight:600; color:var(--mid); margin-top:8px; }
+.rule-then { font-size:11px; color:var(--muted); margin-top:6px; }
+.toggle { width:36px; height:20px; background:var(--green); border-radius:99px; position:relative; cursor:pointer; flex-shrink:0; }
+.toggle::after { content:''; position:absolute; top:2px; left:18px; width:16px; height:16px; border-radius:50%; background:#fff; transition:all .15s; }
+.toggle.off { background:var(--border); }
+.toggle.off::after { left:2px; }
+.ch-pill { display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:99px; background:var(--surface); font-size:10px; font-weight:600; color:var(--mid); margin-right:4px; }
+.tpl-row { display:flex; gap:12px; padding:14px 18px; border-bottom:1px solid var(--border); align-items:center; }
+.tpl-row:last-child { border-bottom:none; }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('gestao'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div>
+    <div class="crumb"><a href="get5-gestao.html">Gestão</a> › <a href="get5-gestao.html">Configurações</a> › <span style="color:var(--dark);font-weight:600;">Alertas e notificações</span></div>
+    <div class="page-hd">
+      <div><div class="page-title">Alertas e notificações</div><div class="page-sub">Regras automáticas que disparam quando algo precisa de atenção</div></div>
+      <button class="btn-sm btn-dark">+ Nova regra</button>
+    </div>
+  </div>
+
+  <nav class="cfg-tabs">
+    <a class="cfg-tab" href="get5-cfg-modelos.html">📋 Modelos</a>
+    <a class="cfg-tab" href="get5-cfg-jornada.html">🛤 Etapas da jornada</a>
+    <a class="cfg-tab" href="get5-cfg-integracoes.html">📲 Integrações</a>
+    <a class="cfg-tab active" href="get5-cfg-alertas.html">🔔 Alertas</a>
+    <a class="cfg-tab" href="get5-cfg-plano.html">💳 Plano e cobrança</a>
+  </nav>
+
+  <div class="g4">
+    <div class="kpi c-green"><div class="kpi-label">Regras ativas</div><div class="kpi-val">5</div></div>
+    <div class="kpi c-gold"><div class="kpi-label">Disparos (mês)</div><div class="kpi-val">42</div></div>
+    <div class="kpi c-red"><div class="kpi-label">Críticos</div><div class="kpi-val">8</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Tempo médio resp.</div><div class="kpi-val">12<span class="kpi-unit">min</span></div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">⚡ Regras configuradas</div><div class="card-sub">Quando o gatilho ocorre, as ações disparam automaticamente</div></div></div>
+      <div style="padding:14px 18px;display:flex;flex-direction:column;gap:10px;">
+
+        <div class="rule-card">
+          <div class="rule-ic" style="background:var(--red-light);">🚨</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="rule-title">Avaliação crítica recebida</span><span class="badge neg">Crítico</span></div>
+            <div class="rule-desc">Quando uma avaliação tem score &lt; 50% ou NPS ≤ 4, alerta a equipe.</div>
+            <div class="rule-when">SE score &lt; 50% OU NPS ≤ 4</div>
+            <div class="rule-then">→ Notificar Diego, Marina, Lucas · <span class="ch-pill">📧 E-mail</span><span class="ch-pill">📱 Push</span><span class="ch-pill">💬 WhatsApp</span></div>
+          </div>
+          <div class="toggle"></div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-ic" style="background:var(--gold-light);">⏱</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="rule-title">SLA de resposta digital estourado</span><span class="badge warn">Alta</span></div>
+            <div class="rule-desc">Mensagem digital sem resposta há mais de 2 horas.</div>
+            <div class="rule-when">SE tempo sem resposta &gt; 2h</div>
+            <div class="rule-then">→ Notificar gerente da loja · <span class="ch-pill">📱 Push</span><span class="ch-pill">📧 E-mail</span></div>
+          </div>
+          <div class="toggle"></div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-ic" style="background:var(--purple-light);">🔁</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="rule-title">Padrão recorrente detectado</span><span class="badge info">IA</span></div>
+            <div class="rule-desc">3+ menções negativas ao mesmo item nas últimas 7 avaliações.</div>
+            <div class="rule-when">SE menções negativas ≥ 3 (em 7 avals.)</div>
+            <div class="rule-then">→ Criar ação no plano · <span class="ch-pill">📧 E-mail</span></div>
+          </div>
+          <div class="toggle"></div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-ic" style="background:var(--green-soft);">📅</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="rule-title">Resumo semanal</span><span class="badge pos">Informativo</span></div>
+            <div class="rule-desc">Toda segunda-feira às 08:00, envia resumo da semana anterior.</div>
+            <div class="rule-when">QUANDO segunda 08:00</div>
+            <div class="rule-then">→ Enviar para 5 pessoas · <span class="ch-pill">📧 E-mail</span></div>
+          </div>
+          <div class="toggle"></div>
+        </div>
+
+        <div class="rule-card">
+          <div class="rule-ic" style="background:var(--blue-light);">🎯</div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;"><span class="rule-title">Avaliação agendada não realizada</span><span class="badge warn">Média</span></div>
+            <div class="rule-desc">Avaliador não compareceu à missão agendada.</div>
+            <div class="rule-when">SE missão expirou sem registro</div>
+            <div class="rule-then">→ Notificar admin · <span class="ch-pill">📧 E-mail</span></div>
+          </div>
+          <div class="toggle off"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">📨 Templates de mensagem</div><div class="card-sub">Mensagens enviadas pelos canais</div></div></div>
+      <div class="tpl-row"><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Alerta crítico — WhatsApp</div><div style="font-size:11px;color:var(--muted);">Variáveis: {{loja}}, {{score}}, {{link}}</div></div><button class="btn-sm">Editar</button></div>
+      <div class="tpl-row"><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Alerta crítico — E-mail</div><div style="font-size:11px;color:var(--muted);">HTML · Logo + score + ações</div></div><button class="btn-sm">Editar</button></div>
+      <div class="tpl-row"><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Resumo semanal</div><div style="font-size:11px;color:var(--muted);">HTML · Gráficos + insights</div></div><button class="btn-sm">Editar</button></div>
+      <div class="tpl-row"><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Push mobile</div><div style="font-size:11px;color:var(--muted);">Texto curto · 100 chars</div></div><button class="btn-sm">Editar</button></div>
+
+      <div class="card-hd"><div><div class="card-title">📡 Canais de envio</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:8px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><span>📧 E-mail (SMTP)</span><div class="toggle"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><span>📱 Push mobile (get5 app)</span><div class="toggle"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><span>💬 WhatsApp Business</span><div class="toggle"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><span>💼 Slack</span><div class="toggle off"></div></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;font-size:12px;"><span>📞 SMS</span><div class="toggle off"></div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">📜 Histórico de disparos</div><div class="card-sub">Últimos 7 dias</div></div></div>
+    <table class="tbl">
+      <thead><tr><th>Quando</th><th>Regra</th><th>Gatilho</th><th>Canais</th><th>Destinatários</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>Hoje 15:18</td><td><strong>Avaliação crítica</strong></td><td>Score 42% · Trigo & Arte</td><td><span class="ch-pill">📧</span><span class="ch-pill">📱</span><span class="ch-pill">💬</span></td><td>3 pessoas</td><td><span class="badge pos">Entregue</span></td></tr>
+        <tr><td>Hoje 11:32</td><td><strong>SLA digital</strong></td><td>FB sem resposta há 8h</td><td><span class="ch-pill">📱</span><span class="ch-pill">📧</span></td><td>1 pessoa</td><td><span class="badge pos">Entregue</span></td></tr>
+        <tr><td>Ontem 09:15</td><td><strong>Padrão recorrente</strong></td><td>Atendimento — 4 menções</td><td><span class="ch-pill">📧</span></td><td>3 pessoas</td><td><span class="badge pos">Entregue</span></td></tr>
+        <tr><td>Seg 08:00</td><td><strong>Resumo semanal</strong></td><td>Agendado</td><td><span class="ch-pill">📧</span></td><td>5 pessoas</td><td><span class="badge pos">Entregue</span></td></tr>
+        <tr><td>22/abr 14:08</td><td><strong>Avaliação crítica</strong></td><td>Score 38% · Café Central</td><td><span class="ch-pill">📧</span><span class="ch-pill">💬</span></td><td>3 pessoas</td><td><span class="badge warn">1 falhou</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+</body></html>

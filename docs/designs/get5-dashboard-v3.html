@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>get5 — Dashboard v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #CEA351; --gold-light: #FFF1BF; --gold-mid: #E8C97A;
+  --dark: #27202C; --mid: #42364A; --muted: #75687E;
+  --green: #7E9B36; --green-dark: #365A25; --green-soft: #F0FECF;
+  --red: #E66A63; --red-light: #FDD3D0; --red-dark: #b94040;
+  --blue: #3B82F6; --blue-light: #EFF6FF;
+  --purple: #6659A0; --purple-light: #EDE8F5;
+  --border: #E5E5EA; --surface: #F8F7F9; --white: #fff;
+  --sw: 228px;
+}
+body { font-family: 'Rethink Sans', sans-serif; background: var(--surface); color: var(--dark); min-height: 100vh; display: flex; font-size: 14px; }
+
+/* ── SIDEBAR ── */
+.sidebar { width: var(--sw); background: var(--dark); min-height: 100vh; position: fixed; left:0; top:0; display:flex; flex-direction:column; z-index:100; overflow-y: auto; }
+.sidebar-logo { padding: 22px 24px 18px; font-size: 34px; font-weight: 800; color: var(--gold); letter-spacing: -1px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 6px; flex-shrink: 0; }
+.sidebar-section { padding: 10px 14px 4px; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.28); letter-spacing: 0.12em; text-transform: uppercase; }
+.nav-item { display:flex; align-items:center; gap:10px; padding:9px 14px; margin:2px 6px; border-radius:9px; cursor:pointer; font-size:13px; font-weight:500; color:rgba(255,255,255,0.52); transition:all 0.13s; text-decoration:none; }
+.nav-item svg { flex-shrink:0; opacity:.7; }
+.nav-item:hover { background:rgba(255,255,255,0.07); color:rgba(255,255,255,0.85); }
+.nav-item.active { background:var(--gold); color:var(--dark); font-weight:700; }
+.nav-item.active svg { opacity:1; }
+.nav-sub { padding-left:12px; }
+.sidebar-bottom { margin-top: auto; padding:14px; border-top:1px solid rgba(255,255,255,0.08); flex-shrink:0; }
+.user-pill { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; background:rgba(255,255,255,0.07); cursor:pointer; }
+.uav { width:30px; height:30px; border-radius:50%; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; color:var(--dark); flex-shrink:0; }
+
+/* ── MAIN ── */
+.main { margin-left: var(--sw); flex:1; display:flex; flex-direction:column; min-height:100vh; }
+
+/* ── HEADER ── */
+.header { height:60px; background:var(--white); border-bottom:1px solid var(--border); display:flex; align-items:center; padding:0 28px; gap:12px; position:sticky; top:0; z-index:50; }
+.co-chip { display:flex; align-items:center; gap:8px; background:var(--gold-light); border-radius:9px; padding:7px 12px 7px 8px; cursor:pointer; }
+.co-av { width:26px; height:26px; border-radius:6px; background:var(--gold); display:flex; align-items:center; justify-content:center; font-size:10px; font-weight:700; color:var(--dark); }
+.co-name { font-size:13px; font-weight:700; color:var(--dark); }
+.hd-sep { width:1px; height:22px; background:var(--border); flex-shrink:0; }
+.hd-btn { display:flex; align-items:center; gap:5px; padding:7px 11px; border-radius:8px; border:1px solid var(--border); font-size:12px; font-weight:500; color:var(--mid); cursor:pointer; background:var(--white); font-family:'Rethink Sans',sans-serif; transition:all .13s; }
+.hd-btn:hover { border-color:var(--gold); color:var(--dark); }
+.hd-btn.active-filter { background:var(--dark); color:#fff; border-color:var(--dark); }
+.status-chip { display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:20px; font-size:11px; font-weight:700; }
+.status-chip.alert { background:var(--gold-light); color:#7a5b1a; }
+.status-chip.healthy { background:var(--green-soft); color:var(--green-dark); }
+.status-chip.critical { background:var(--red-light); color:var(--red-dark); }
+.hd-score { font-size:20px; font-weight:800; color:var(--dark); line-height:1; }
+.hd-delta { font-size:11px; font-weight:700; padding:3px 7px; border-radius:6px; }
+.hd-delta.up { background:var(--green-soft); color:var(--green-dark); }
+.hd-delta.dn { background:var(--red-light); color:var(--red-dark); }
+.hd-right { margin-left:auto; display:flex; gap:7px; align-items:center; }
+.btn-sm { padding:7px 13px; border-radius:8px; border:1px solid var(--border); font-size:12px; font-weight:600; color:var(--mid); cursor:pointer; background:var(--white); font-family:'Rethink Sans',sans-serif; display:inline-flex; align-items:center; gap:5px; text-decoration:none; transition:all .13s; }
+.btn-sm:hover { border-color:var(--gold); color:var(--dark); }
+.btn-gold { background:var(--gold); color:var(--dark); border-color:var(--gold); }
+.btn-gold:hover { opacity:.87; }
+
+/* ── TOOLTIP ── */
+.tip-wrap { position:relative; display:inline-flex; align-items:center; }
+.tip-icon {
+  width:15px; height:15px; border-radius:50%;
+  background: transparent;
+  border: 1.5px solid var(--border);
+  color:var(--muted);
+  font-size:8px; font-weight:700;
+  display:inline-flex; align-items:center; justify-content:center;
+  cursor:help; flex-shrink:0;
+  font-family:'Inter',sans-serif;
+  font-style: italic;
+  transition: all .15s;
+  line-height: 1;
+  user-select: none;
+}
+.tip-icon:hover { background:var(--dark); border-color:var(--dark); color:#fff; }
+/* tooltip rendered in a fixed portal via JS */
+.tip-box {
+  display:none;
+  position:fixed;
+  background:var(--dark);
+  color:rgba(255,255,255,0.88);
+  font-size:11px;
+  line-height:1.55;
+  padding:9px 13px;
+  border-radius:9px;
+  width:210px;
+  pointer-events:none;
+  z-index:99999;
+  font-weight:400;
+  font-style:normal;
+  box-shadow:0 6px 24px rgba(0,0,0,0.25);
+  font-family:'Rethink Sans',sans-serif;
+}
+.tip-box::after {
+  content:'';
+  position:absolute;
+  top:100%; left:50%;
+  transform:translateX(-50%);
+  border:5px solid transparent;
+  border-top-color:var(--dark);
+}
+.tip-box.flip::after {
+  top:auto; bottom:100%;
+  border-top-color:transparent;
+  border-bottom-color:var(--dark);
+}
+.tip-wrap:hover .tip-box { /* handled by JS */ }
+
+/* ── PAGE ── */
+.page { padding:24px 28px 64px; display:flex; flex-direction:column; gap:18px; }
+
+/* ── SECTION NAV ── */
+.sec-nav { display:flex; gap:3px; background:var(--white); border:1px solid var(--border); border-radius:11px; padding:4px; flex-wrap:wrap; width:fit-content; }
+.snb { padding:6px 13px; border-radius:8px; font-size:12px; font-weight:500; color:var(--muted); cursor:pointer; border:none; background:none; font-family:'Rethink Sans',sans-serif; transition:all .13s; white-space:nowrap; }
+.snb:hover { color:var(--dark); }
+.snb.active { background:var(--dark); color:#fff; font-weight:600; }
+
+/* ── GRID ── */
+.g4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
+.g3 { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; }
+.g2 { display:grid; grid-template-columns:repeat(2,1fr); gap:14px; }
+.g21 { display:grid; grid-template-columns:2fr 1fr; gap:14px; }
+.g12 { display:grid; grid-template-columns:1fr 2fr; gap:14px; }
+.g31 { display:grid; grid-template-columns:3fr 1fr; gap:14px; }
+.cs2 { grid-column:span 2; }
+.cs3 { grid-column:span 3; }
+
+/* ── CARD ── */
+.card { background:var(--white); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.card-hd { display:flex; align-items:flex-start; justify-content:space-between; padding:18px 18px 0; margin-bottom:12px; }
+.card-title { font-size:13px; font-weight:700; color:var(--dark); display:flex; align-items:center; gap:6px; }
+.card-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+.card-body { padding:0 18px 18px; }
+
+/* ── KPI ── */
+.kpi { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:18px; position:relative; overflow:hidden; }
+.kpi::after { content:''; position:absolute; top:0; left:0; right:0; height:3px; border-radius:14px 14px 0 0; }
+.kpi.c-gold::after { background:var(--gold); }
+.kpi.c-green::after { background:var(--green); }
+.kpi.c-red::after { background:var(--red); }
+.kpi.c-purple::after { background:var(--purple); }
+.kpi.c-blue::after { background:var(--blue); }
+.kpi-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.kpi-label { font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.07em; color:var(--muted); display:flex; align-items:center; gap:5px; }
+.kpi-val { font-size:30px; font-weight:800; color:var(--dark); line-height:1; }
+.kpi-unit { font-size:15px; font-weight:500; color:var(--muted); }
+.kpi-sub { font-size:11px; color:var(--muted); margin-top:5px; }
+.kpi-delta { display:inline-flex; align-items:center; gap:3px; font-size:11px; font-weight:700; margin-top:4px; }
+.kpi-delta.up { color:var(--green-dark); }
+.kpi-delta.dn { color:var(--red-dark); }
+
+/* ── HERO ── */
+.hero { background:var(--dark); border-radius:18px; padding:0; overflow:hidden; display:grid; grid-template-columns:200px 1fr 240px; min-height:200px; }
+.hero-left { padding:28px 24px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; border-right:1px solid rgba(255,255,255,0.07); flex-shrink:0; }
+.hero-donut { position:relative; flex-shrink:0; }
+.hero-donut-inner { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); text-align:center; }
+.hero-pct { font-size:28px; font-weight:800; color:#fff; line-height:1; }
+.hero-word { font-size:10px; color:rgba(255,255,255,0.35); font-weight:600; text-transform:uppercase; letter-spacing:0.08em; }
+.hero-trend { display:flex; align-items:center; gap:5px; font-size:12px; font-weight:700; color:var(--gold); }
+.hero-status { display:flex; align-items:center; gap:5px; font-size:11px; font-weight:600; padding:4px 10px; border-radius:99px; background:rgba(206,163,81,0.15); color:var(--gold); }
+
+.hero-center { padding:28px 28px; display:flex; flex-direction:column; justify-content:center; gap:16px; }
+.hero-diag-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:rgba(255,255,255,0.28); margin-bottom:2px; display:flex; align-items:center; gap:5px; }
+.hero-diag { font-size:17px; font-weight:700; color:#fff; line-height:1.45; }
+.hero-diag em { color:var(--gold); font-style:normal; }
+.hero-prob-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.28); margin-bottom:6px; display:flex; align-items:center; gap:5px; }
+.hero-prob-list { display:flex; flex-direction:column; gap:5px; }
+.hero-prob-item { display:flex; align-items:center; gap:8px; font-size:12px; color:rgba(255,255,255,0.72); }
+.hero-prob-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.hero-prob-pts { margin-left:auto; font-size:11px; font-weight:700; padding:2px 7px; border-radius:99px; flex-shrink:0; }
+
+.hero-right { padding:28px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; border-left:1px solid rgba(255,255,255,0.07); }
+.hero-pos-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.28); margin-bottom:6px; display:flex; align-items:center; gap:5px; }
+.hero-pos-item { display:flex; align-items:flex-start; gap:7px; font-size:12px; color:rgba(255,255,255,0.68); line-height:1.35; }
+.hero-cta { background:rgba(206,163,81,0.12); border:1px solid rgba(206,163,81,0.22); border-radius:10px; padding:12px 14px; }
+.hero-cta-title { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.1em; color:rgba(255,255,255,0.28); margin-bottom:6px; }
+.hero-cta-text { font-size:12px; color:rgba(255,255,255,0.65); line-height:1.5; }
+.hero-cta-text strong { color:var(--gold); }
+
+/* ── PRIORITIES ── */
+.pri-item { display:flex; align-items:flex-start; gap:12px; padding:13px 18px; border-bottom:1px solid var(--border); transition:background .1s; cursor:pointer; }
+.pri-item:last-child { border-bottom:none; }
+.pri-item:hover { background:var(--surface); }
+.pri-rank { font-size:18px; font-weight:800; width:26px; text-align:center; flex-shrink:0; margin-top:1px; }
+.pri-impact { display:flex; flex-direction:column; align-items:center; flex-shrink:0; background:var(--surface); border-radius:8px; padding:6px 10px; min-width:52px; }
+.pri-pts { font-size:18px; font-weight:800; line-height:1; }
+.pri-pts-label { font-size:9px; color:var(--muted); font-weight:500; }
+.pri-name { font-size:13px; font-weight:700; color:var(--dark); margin-bottom:2px; }
+.pri-desc { font-size:11px; color:var(--muted); line-height:1.4; margin-bottom:7px; }
+.pri-chips { display:flex; gap:5px; flex-wrap:wrap; }
+.chip { font-size:10px; font-weight:600; padding:2px 8px; border-radius:99px; }
+.chip.impact { background:var(--red-light); color:var(--red-dark); }
+.chip.freq { background:var(--gold-light); color:#7a5b1a; }
+.chip.trend { background:var(--purple-light); color:var(--purple); }
+.chip.urg-h { background:var(--red-light); color:var(--red-dark); }
+.chip.urg-m { background:var(--gold-light); color:#7a5b1a; }
+.chip.urg-l { background:var(--green-soft); color:var(--green-dark); }
+.pri-action { margin-top:6px; font-size:11px; color:var(--green-dark); font-weight:600; display:flex; align-items:center; gap:4px; }
+
+/* ── JOURNEY ── */
+.journey-wrap { display:flex; align-items:flex-start; gap:0; padding:20px 18px 18px; overflow-x:auto; }
+.j-step { flex:1; min-width:110px; display:flex; flex-direction:column; align-items:center; position:relative; }
+.j-conn { position:absolute; top:27px; left:50%; right:-50%; height:2px; z-index:0; }
+.j-icon { width:54px; height:54px; border-radius:50%; display:flex; align-items:center; justify-content:center; position:relative; z-index:1; margin-bottom:8px; border:2px solid; transition:all .2s; }
+.j-step.jg .j-icon { background:var(--green-soft); border-color:var(--green); }
+.j-step.jm .j-icon { background:var(--gold-light); border-color:var(--gold); }
+.j-step.jb .j-icon { background:var(--red-light); border-color:var(--red); }
+.j-step.jg .j-conn { background:var(--green); }
+.j-step.jm .j-conn { background:var(--gold-mid); }
+.j-step.jb .j-conn { background:var(--red-light); }
+.j-label { font-size:12px; font-weight:700; color:var(--dark); text-align:center; margin-bottom:3px; }
+.j-score { font-size:20px; font-weight:800; text-align:center; }
+.j-step.jg .j-score { color:var(--green-dark); }
+.j-step.jm .j-score { color:#7a5b1a; }
+.j-step.jb .j-score { color:var(--red-dark); }
+.j-note { font-size:10px; color:var(--muted); text-align:center; line-height:1.35; margin-top:3px; max-width:90px; }
+
+/* ── HEATMAP ── */
+.hm { display:grid; gap:3px; padding:0 18px 18px; }
+.hm-cell { height:38px; border-radius:7px; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; cursor:default; }
+.hm-lbl { font-size:11px; font-weight:600; color:var(--mid); display:flex; align-items:center; padding:0 6px; }
+.hm-hdr { font-size:10px; color:var(--muted); font-weight:600; text-align:center; padding:4px 2px; }
+
+/* ── BENCH ── */
+.bench-row { display:flex; align-items:center; gap:10px; padding:10px 18px; border-bottom:1px solid var(--border); }
+.bench-row:last-child { border-bottom:none; }
+.bench-lbl { font-size:12px; font-weight:600; width:150px; flex-shrink:0; display:flex; align-items:center; gap:5px; }
+.bench-track { flex:1; height:8px; background:var(--surface); border-radius:99px; overflow:visible; position:relative; }
+.bench-fill { height:100%; border-radius:99px; position:relative; }
+.bench-avg { position:absolute; top:-4px; width:2px; height:16px; background:var(--muted); border-radius:2px; }
+.bench-pct { font-size:12px; font-weight:700; width:34px; text-align:right; flex-shrink:0; }
+.bench-diff { font-size:10px; font-weight:700; padding:2px 6px; border-radius:99px; }
+
+/* ── VARIABILITY ── */
+.var-row { display:flex; align-items:center; gap:10px; padding:10px 18px; border-bottom:1px solid var(--border); }
+.var-row:last-child { border-bottom:none; }
+.var-lbl { font-size:12px; font-weight:600; width:150px; flex-shrink:0; display:flex; align-items:center; gap:5px; }
+.var-dots { flex:1; display:flex; gap:3px; align-items:center; }
+.vd { width:9px; height:9px; border-radius:50%; }
+.var-std { font-size:11px; color:var(--muted); width:44px; text-align:right; flex-shrink:0; }
+.var-badge { font-size:10px; font-weight:600; padding:2px 7px; border-radius:99px; flex-shrink:0; }
+
+/* ── CHANNELS ── */
+.channel-row { display:flex; align-items:center; gap:10px; padding:10px 18px; border-bottom:1px solid var(--border); }
+.channel-row:last-child { border-bottom:none; }
+.ch-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ch-name { font-size:13px; font-weight:600; color:var(--dark); }
+.ch-sub { font-size:11px; color:var(--muted); }
+.ch-bar { flex:1; }
+.ch-track { height:6px; background:var(--border); border-radius:99px; overflow:hidden; margin-top:4px; }
+.ch-fill { height:100%; border-radius:99px; }
+.ch-score { font-size:16px; font-weight:800; flex-shrink:0; width:42px; text-align:right; }
+
+/* ── INSIGHTS ── */
+.insight-item { display:flex; align-items:flex-start; gap:10px; padding:12px 18px; border-bottom:1px solid var(--border); }
+.insight-item:last-child { border-bottom:none; }
+.insight-ic { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.insight-text { font-size:12px; color:var(--mid); line-height:1.5; flex:1; }
+.insight-text strong { color:var(--dark); }
+.insight-val { font-size:13px; font-weight:800; padding:4px 9px; border-radius:8px; flex-shrink:0; }
+
+/* ── ACTIONS ── */
+.ac-item { display:flex; align-items:center; gap:10px; padding:11px 18px; border-bottom:1px solid var(--border); transition:background .1s; }
+.ac-item:last-child { border-bottom:none; }
+.ac-item:hover { background:var(--surface); }
+.ac-check { width:20px; height:20px; border-radius:6px; border:2px solid var(--border); cursor:pointer; flex-shrink:0; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+.ac-check.done { background:var(--green); border-color:var(--green); }
+.ac-check.prog { background:var(--blue); border-color:var(--blue); }
+.ac-text { font-size:12px; color:var(--dark); flex:1; }
+.ac-text.done { text-decoration:line-through; color:var(--muted); }
+.ac-pri { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; }
+.ac-pri.h { background:var(--red-light); color:var(--red-dark); }
+.ac-pri.m { background:var(--gold-light); color:#7a5b1a; }
+.ac-pri.l { background:var(--green-soft); color:var(--green-dark); }
+.ac-pri.d { background:var(--surface); color:var(--muted); }
+
+/* ── EVENTS ── */
+.ev-item { display:flex; gap:10px; padding:11px 18px; border-bottom:1px solid var(--border); transition:background .1s; }
+.ev-item:last-child { border-bottom:none; }
+.ev-item:hover { background:var(--surface); }
+.ev-ic { width:34px; height:34px; border-radius:8px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ev-ic.pos { background:var(--green-soft); }
+.ev-ic.neg { background:var(--red-light); }
+.ev-cat { font-size:10px; font-weight:600; color:var(--muted); display:flex; align-items:center; gap:4px; }
+.ev-desc { font-size:12px; color:var(--dark); margin-top:2px; line-height:1.4; }
+.ev-ch { font-size:10px; font-weight:600; padding:1px 6px; border-radius:99px; }
+.ev-time { font-size:10px; color:var(--muted); margin-left:auto; flex-shrink:0; white-space:nowrap; }
+
+/* ── COLLAB ── */
+.collab-row { display:flex; align-items:center; gap:10px; padding:11px 18px; border-bottom:1px solid var(--border); }
+.collab-row:last-child { border-bottom:none; }
+.cav { width:34px; height:34px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:700; flex-shrink:0; }
+.c-name { font-size:12px; font-weight:700; }
+.c-sub { font-size:10px; color:var(--muted); }
+.c-bar { flex:1; height:4px; background:var(--border); border-radius:99px; overflow:hidden; margin-top:5px; }
+.c-fill { height:100%; border-radius:99px; }
+.c-pct { font-size:13px; font-weight:800; width:32px; text-align:right; flex-shrink:0; }
+
+/* ── IMPACT ── */
+.impact-grid { display:grid; grid-template-columns:repeat(4,1fr); }
+.impact-item { padding:16px 18px; border-right:1px solid var(--border); display:flex; align-items:flex-start; gap:12px; }
+.impact-item:last-child { border-right:none; }
+.impact-ic { width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.impact-label { font-size:12px; font-weight:700; color:var(--dark); display:flex; align-items:center; gap:5px; }
+.impact-desc { font-size:11px; color:var(--muted); margin-top:2px; line-height:1.4; }
+.impact-val { font-size:22px; font-weight:800; margin-top:6px; }
+
+/* ── PREDICTIVE ── */
+.pred-box { display:flex; gap:0; padding:20px 18px 0; }
+.pred-col { flex:1; text-align:center; }
+.pred-col + .pred-col { border-left:1px solid var(--border); }
+.pred-scenario { font-size:10px; font-weight:600; text-transform:uppercase; letter-spacing:0.08em; color:var(--muted); margin-bottom:6px; }
+.pred-val { font-size:36px; font-weight:800; line-height:1; }
+.pred-sub { font-size:11px; font-weight:600; margin-top:4px; }
+.pred-alert { display:flex; align-items:flex-start; gap:8px; padding:10px 18px; border-bottom:1px solid var(--border); }
+.pred-alert:first-of-type { margin-top:16px; border-top:1px solid var(--border); }
+.pred-alert:last-child { border-bottom:none; }
+.pad { width:7px; height:7px; border-radius:50%; flex-shrink:0; margin-top:4px; }
+.pad-text { font-size:12px; color:var(--mid); line-height:1.5; }
+.pad-text strong { color:var(--dark); }
+
+/* ── SECTION HEADER ── */
+.sec-hd { display:flex; align-items:flex-end; justify-content:space-between; margin-bottom:12px; }
+.sec-title { font-size:15px; font-weight:800; color:var(--dark); display:flex; align-items:center; gap:7px; }
+.sec-sub { font-size:11px; color:var(--muted); margin-top:2px; }
+.badge { display:inline-flex; align-items:center; gap:3px; font-size:10px; font-weight:700; padding:3px 9px; border-radius:99px; }
+.badge.pos { background:var(--green-soft); color:var(--green-dark); }
+.badge.neg { background:var(--red-light); color:var(--red-dark); }
+.badge.warn { background:var(--gold-light); color:#7a5b1a; }
+.badge.info { background:var(--blue-light); color:#1a56db; }
+
+/* ── ALERT BANNER ── */
+.alert-banner { display:flex; align-items:center; gap:10px; background:var(--gold-light); border:1px solid var(--gold-mid); border-radius:10px; padding:11px 16px; font-size:12px; color:#7a5b1a; }
+
+/* ── TWEAKS ── */
+#tweaks-panel { display:none; position:fixed; bottom:20px; right:20px; width:220px; background:var(--white); border:1px solid var(--border); border-radius:14px; box-shadow:0 8px 32px rgba(0,0,0,0.12); z-index:9999; padding:16px; font-family:'Rethink Sans',sans-serif; }
+#tweaks-panel h4 { font-size:13px; font-weight:700; margin-bottom:10px; }
+.twr { display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
+.twl { font-size:12px; color:var(--muted); }
+.tws { font-family:'Rethink Sans',sans-serif; font-size:12px; padding:4px 7px; border-radius:6px; border:1px solid var(--border); background:var(--white); cursor:pointer; }
+
+.chart-box { position:relative; padding:0 18px 16px; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">get5</div>
+
+  <div class="sidebar-section">Principal</div>
+  <a class="nav-item active">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg> Painel Geral
+  </a>
+  <a class="nav-item" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2z"/></svg> Avaliações
+  </a>
+  <a class="nav-item" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg> Eventos
+  </a>
+  <a class="nav-item" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg> Relatórios
+  </a>
+
+  <div class="sidebar-section" style="margin-top:6px;">Canais</div>
+  <a class="nav-item nav-sub" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93z"/></svg> Presencial
+  </a>
+  <a class="nav-item nav-sub" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg> Digital
+  </a>
+
+  <div class="sidebar-section" style="margin-top:6px;">Inteligência</div>
+  <a class="nav-item nav-sub" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg> Pesquisa de clima
+  </a>
+  <a class="nav-item nav-sub" href="#">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3z"/></svg> Concorrência
+  </a>
+  <a class="nav-item" href="get5-backoffice.html">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg> Gestão
+  </a>
+
+  <div class="sidebar-section" style="margin-top:6px;">Config</div>
+  <a class="nav-item" href="get5-login.html">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M10.09 15.59L11.5 17l5-5-5-5-1.41 1.41L12.67 11H3v2h9.67l-2.58 2.59zM19 3H5c-1.11 0-2 .9-2 2v4h2V5h14v14H5v-4H3v4c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2z"/></svg> Sair
+  </a>
+
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="uav">D</div>
+      <div>
+        <div style="font-size:12px;font-weight:600;color:rgba(255,255,255,0.8);">Diego</div>
+        <div style="font-size:10px;color:rgba(255,255,255,0.32);">Padaria Real</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="co-chip">
+      <div class="co-av">PR</div>
+      <span class="co-name">Padaria Real</span>
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="#CEA351"><path d="M7 10l5 5 5-5z"/></svg>
+    </div>
+    <div class="hd-sep"></div>
+    <button class="hd-btn">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="#75687E"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2z"/></svg>
+      Agosto 2024
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="#75687E"><path d="M7 10l5 5 5-5z"/></svg>
+    </button>
+    <div class="hd-sep"></div>
+    <!-- Channel filter -->
+    <button class="hd-btn active-filter" onclick="setChannel(this,'todos')">Todos</button>
+    <button class="hd-btn" onclick="setChannel(this,'presencial')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg>
+      Presencial
+    </button>
+    <button class="hd-btn" onclick="setChannel(this,'digital')">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+      Digital
+    </button>
+    <div class="hd-sep"></div>
+    <div class="hd-score">73<span style="font-size:13px;color:var(--muted);font-weight:500;">%</span></div>
+    <div class="hd-delta up">↑ +8%</div>
+    <div class="status-chip alert">⚠ Em alerta</div>
+    <div class="hd-right">
+      <a class="btn-sm" href="get5-dashboard-v2.html">← v2</a>
+      <button class="btn-sm btn-gold">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+        Exportar PDF
+      </button>
+    </div>
+  </header>
+
+  <div class="page">
+
+    <!-- SECTION NAV -->
+    <div class="sec-nav">
+      <button class="snb active" onclick="activeSec(this)">Resumo</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-pri')">Prioridades</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-journey')">Jornada</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-canais')">Canais</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-temporal')">Evolução</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-bench')">Benchmark</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-insights')">IA Insights</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-actions')">Ações</button>
+      <button class="snb" onclick="activeSec(this);scrollToId('sec-events')">Evidências</button>
+    </div>
+
+    <!-- ALERT -->
+    <div class="alert-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      <span><strong>Atenção:</strong> Comportamento da equipe está piorando. Resolva o problema de conduta para evitar queda no índice em setembro.</span>
+      <button class="btn-sm" style="margin-left:auto;padding:5px 10px;font-size:11px;">Ver ação →</button>
+    </div>
+
+    <!-- HERO -->
+    <div class="hero">
+      <!-- SCORE -->
+      <div class="hero-left">
+        <div class="hero-donut">
+          <svg width="130" height="130" viewBox="0 0 130 130">
+            <circle cx="65" cy="65" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="14"/>
+            <circle cx="65" cy="65" r="50" fill="none" stroke="#CEA351" stroke-width="14"
+              stroke-dasharray="229.3 314.2" stroke-linecap="round" transform="rotate(-90 65 65)"/>
+          </svg>
+          <div class="hero-donut-inner">
+            <div class="hero-pct">73%</div>
+            <div class="hero-word">saúde</div>
+          </div>
+        </div>
+        <div class="hero-trend">↑ +8% este mês</div>
+        <div class="hero-status">⚠ Em alerta</div>
+        <div class="tip-wrap" style="margin-top:2px;">
+          <div class="tip-icon">?</div>
+          <div class="tip-box">Índice de saúde geral (0–100%). Calculado com base na média ponderada de todas as categorias avaliadas. Acima de 85% = saudável.</div>
+        </div>
+      </div>
+
+      <!-- DIAGNOSIS -->
+      <div class="hero-center">
+        <div>
+          <div class="hero-diag-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="rgba(255,255,255,0.3)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+            Diagnóstico automático
+            <div class="tip-wrap"><div class="tip-icon" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);">?</div><div class="tip-box">Análise gerada com base nos eventos registrados nas avaliações do período. Identifica o fator com maior impacto negativo.</div></div>
+          </div>
+          <div class="hero-diag">Seu principal problema está no <em>comportamento da equipe</em> — conflitos visíveis impactam diretamente a experiência do cliente</div>
+        </div>
+        <div>
+          <div class="hero-prob-label">
+            Top 3 problemas
+            <div class="tip-wrap"><div class="tip-icon" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);">?</div><div class="tip-box">Os problemas com maior impacto no índice de saúde. Resolver o primeiro pode recuperar os pontos indicados.</div></div>
+          </div>
+          <div class="hero-prob-list">
+            <div class="hero-prob-item"><div class="hero-prob-dot" style="background:#E66A63;"></div><span>Comportamento da equipe em público</span><span class="hero-prob-pts" style="background:rgba(230,106,99,0.2);color:#E66A63;">−12 pts</span></div>
+            <div class="hero-prob-item"><div class="hero-prob-dot" style="background:#E8C97A;"></div><span>Fila e processo de pesagem confuso</span><span class="hero-prob-pts" style="background:rgba(206,163,81,0.15);color:var(--gold);">−8 pts</span></div>
+            <div class="hero-prob-item"><div class="hero-prob-dot" style="background:#E8C97A;"></div><span>Falta de cordialidade no caixa</span><span class="hero-prob-pts" style="background:rgba(206,163,81,0.15);color:var(--gold);">−5 pts</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- POSITIVES + CTA -->
+      <div class="hero-right">
+        <div>
+          <div class="hero-pos-label">
+            Top 3 pontos positivos
+            <div class="tip-wrap"><div class="tip-icon" style="background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.5);">?</div><div class="tip-box">Aspectos com melhor avaliação. Use para fortalecer sua comunicação com clientes.</div></div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:6px;">
+            <div class="hero-pos-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="#7E9B36"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Agilidade no caixa</div>
+            <div class="hero-pos-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="#7E9B36"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Boa variedade de produtos</div>
+            <div class="hero-pos-item"><svg width="11" height="11" viewBox="0 0 24 24" fill="#7E9B36"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Organização das gôndolas</div>
+          </div>
+        </div>
+        <div class="hero-cta">
+          <div class="hero-cta-title">O que fazer agora</div>
+          <div class="hero-cta-text">Priorize o <strong>treinamento de conduta</strong> da equipe. Pode recuperar até <strong>+17 pontos</strong> no próximo ciclo.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <div class="g4">
+      <div class="kpi c-gold">
+        <div class="kpi-top"><div class="kpi-label">Índice geral <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Score de 0 a 100 calculado com base em todas as avaliações do período. Meta ideal: acima de 85%.</div></div></div></div>
+        <div class="kpi-val">73<span class="kpi-unit">%</span></div>
+        <div class="kpi-delta up">↑ +8 pts vs julho</div>
+        <div class="kpi-sub">Meta: 90%</div>
+      </div>
+      <div class="kpi c-green">
+        <div class="kpi-top"><div class="kpi-label">Avaliações <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Total de visitas de avaliação realizadas no período. Mais avaliações = dados mais confiáveis.</div></div></div></div>
+        <div class="kpi-val">10</div>
+        <div class="kpi-delta up">↑ +3 vs julho</div>
+        <div class="kpi-sub">6 presenciais · 4 digitais</div>
+      </div>
+      <div class="kpi c-red">
+        <div class="kpi-top"><div class="kpi-label">Problemas ativos <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Número de eventos negativos ainda sem ação corretiva associada. Resolva para melhorar o índice.</div></div></div></div>
+        <div class="kpi-val">7</div>
+        <div class="kpi-delta dn">↑ +2 vs julho</div>
+        <div class="kpi-sub">3 urgentes sem ação</div>
+      </div>
+      <div class="kpi c-purple">
+        <div class="kpi-top"><div class="kpi-label">Ranking no ramo <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Posição entre empresas do mesmo segmento na plataforma. Baseado no índice de saúde do período.</div></div></div></div>
+        <div class="kpi-val">3<span class="kpi-unit">º</span></div>
+        <div class="kpi-delta up">↑ +2 posições</div>
+        <div class="kpi-sub">Entre 18 padarias</div>
+      </div>
+    </div>
+
+    <!-- PRIORITIES + HEATMAP -->
+    <div id="sec-pri" class="g2">
+      <div class="card">
+        <div class="card-hd">
+          <div><div class="card-title">Prioridades Inteligentes <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Problemas ordenados automaticamente por impacto no índice, frequência de ocorrência e tendência. Resolva de cima para baixo.</div></div></div><div class="card-sub">Ordenadas por impacto + frequência + tendência</div></div>
+          <span class="badge neg">7 ativos</span>
+        </div>
+        <div>
+          <div class="pri-item">
+            <div class="pri-impact"><div class="pri-pts" style="color:var(--red-dark);">−12</div><div class="pri-pts-label">pts impacto</div></div>
+            <div class="pri-rank" style="color:var(--red);">1</div>
+            <div style="flex:1;">
+              <div class="pri-name">Comportamento inadequado da equipe</div>
+              <div class="pri-desc">Funcionários discutindo na presença de clientes</div>
+              <div class="pri-chips"><span class="chip urg-h">Urgente</span><span class="chip freq">3× este mês</span><span class="chip trend">↑ piorando</span></div>
+              <div class="pri-action"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Treinamento de conduta profissional</div>
+            </div>
+          </div>
+          <div class="pri-item">
+            <div class="pri-impact"><div class="pri-pts" style="color:#7a5b1a;">−8</div><div class="pri-pts-label">pts impacto</div></div>
+            <div class="pri-rank" style="color:var(--gold);">2</div>
+            <div style="flex:1;">
+              <div class="pri-name">Fila e processo de pesagem</div>
+              <div class="pri-desc">Clientes passam na frente, processo confuso</div>
+              <div class="pri-chips"><span class="chip urg-m">Média</span><span class="chip freq">2× este mês</span></div>
+              <div class="pri-action"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Revisar fluxo e sinalizar fila</div>
+            </div>
+          </div>
+          <div class="pri-item">
+            <div class="pri-impact"><div class="pri-pts" style="color:#7a5b1a;">−5</div><div class="pri-pts-label">pts impacto</div></div>
+            <div class="pri-rank" style="color:var(--gold-mid);">3</div>
+            <div style="flex:1;">
+              <div class="pri-name">Falta de cordialidade no caixa</div>
+              <div class="pri-desc">Sem cumprimento, sem contato visual</div>
+              <div class="pri-chips"><span class="chip urg-m">Média</span><span class="chip freq">2× este mês</span></div>
+              <div class="pri-action"><svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>Treinamento de recepção e postura</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HEATMAP -->
+      <div class="card">
+        <div class="card-hd">
+          <div><div class="card-title">Heatmap de Causa Raiz <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Cada célula mostra o impacto, frequência, tendência e score de cada categoria. Vermelho = problema crítico.</div></div></div><div class="card-sub">Categorias × impacto no índice</div></div>
+        </div>
+        <div class="hm" style="grid-template-columns:110px repeat(5,1fr);">
+          <div></div>
+          <div class="hm-hdr">Limpeza</div><div class="hm-hdr">Pessoas</div><div class="hm-hdr">Jornada</div><div class="hm-hdr">Ambiente</div><div class="hm-hdr">Tempo</div>
+
+          <div class="hm-lbl">Impacto</div>
+          <div class="hm-cell" style="background:#F0FECF;color:#365A25;">+4</div>
+          <div class="hm-cell" style="background:rgba(230,106,99,0.85);color:#fff;">−17</div>
+          <div class="hm-cell" style="background:rgba(206,163,81,0.6);color:#7a5b1a;">−8</div>
+          <div class="hm-cell" style="background:#F0FECF;color:#365A25;">+6</div>
+          <div class="hm-cell" style="background:rgba(206,163,81,0.4);color:#7a5b1a;">−4</div>
+
+          <div class="hm-lbl">Freq.</div>
+          <div class="hm-cell" style="background:#F0FECF;color:#365A25;">2×</div>
+          <div class="hm-cell" style="background:rgba(230,106,99,0.3);color:#b94040;">5×</div>
+          <div class="hm-cell" style="background:rgba(206,163,81,0.25);color:#7a5b1a;">3×</div>
+          <div class="hm-cell" style="background:#F0FECF;color:#365A25;">1×</div>
+          <div class="hm-cell" style="background:rgba(206,163,81,0.2);color:#7a5b1a;">2×</div>
+
+          <div class="hm-lbl">Tendência</div>
+          <div class="hm-cell" style="background:#F0FECF;color:#365A25;">↑ Melhora</div>
+          <div class="hm-cell" style="background:#FDD3D0;color:#b94040;">↓↓ Piora</div>
+          <div class="hm-cell" style="background:var(--gold-light);color:#7a5b1a;">↓ Piora</div>
+          <div class="hm-cell" style="background:#F0FECF;color:#365A25;">→ Estável</div>
+          <div class="hm-cell" style="background:var(--gold-light);color:#7a5b1a;">↓ Piora</div>
+
+          <div class="hm-lbl">Score</div>
+          <div class="hm-cell" style="background:rgba(126,155,54,0.8);color:#fff;">81%</div>
+          <div class="hm-cell" style="background:rgba(230,106,99,0.9);color:#fff;">58%</div>
+          <div class="hm-cell" style="background:rgba(206,163,81,0.75);color:#fff;">72%</div>
+          <div class="hm-cell" style="background:rgba(126,155,54,0.65);color:#fff;">79%</div>
+          <div class="hm-cell" style="background:rgba(206,163,81,0.6);color:#fff;">65%</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JOURNEY -->
+    <div id="sec-journey">
+      <div class="sec-hd">
+        <div><div class="sec-title">Jornada do Cliente <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Representa cada etapa da experiência do cliente. A nota e os problemas são calculados com base nos eventos registrados em cada ponto.</div></div></div><div class="sec-sub">Padaria Real — fluxo presencial</div></div>
+        <button class="btn-sm" style="font-size:11px;">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58c.18-.14.23-.41.12-.61l-1.92-3.32c-.12-.22-.37-.29-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54c-.04-.24-.24-.41-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58c-.18.14-.23.41-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg>
+          Configurar etapas
+        </button>
+      </div>
+      <div class="card">
+        <div class="journey-wrap">
+          <div class="j-step jg">
+            <div class="j-conn"></div>
+            <div class="j-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#365A25"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></div>
+            <div class="j-label">Chegada</div>
+            <div class="j-score">8.2</div>
+            <div class="j-note">Fácil acesso e estacionamento</div>
+          </div>
+          <div class="j-step jm">
+            <div class="j-conn"></div>
+            <div class="j-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#7a5b1a"><path d="M12.5 8H11v6l5.25 3.15.75-1.23-4.5-2.67z M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg></div>
+            <div class="j-label">Espera</div>
+            <div class="j-score">6.8</div>
+            <div class="j-note">Fila no balcão, processo confuso</div>
+          </div>
+          <div class="j-step jb">
+            <div class="j-conn"></div>
+            <div class="j-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#b94040"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg></div>
+            <div class="j-label">Atendimento</div>
+            <div class="j-score">5.1</div>
+            <div class="j-note">Conflitos e falta de cordialidade</div>
+          </div>
+          <div class="j-step jg">
+            <div class="j-conn"></div>
+            <div class="j-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#365A25"><path d="M11 9H9V2H7v7H5V2H3v7c0 2.12 1.66 3.84 3.75 3.97V22h2.5v-9.03C11.34 12.84 13 11.12 13 9V2h-2v7zm5-3v8h2.5v8H21V2c-2.76 0-5 2.24-5 4z"/></svg></div>
+            <div class="j-label">Consumo</div>
+            <div class="j-score">8.5</div>
+            <div class="j-note">Produtos bons, boa variedade</div>
+          </div>
+          <div class="j-step jg">
+            <div class="j-conn"></div>
+            <div class="j-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#365A25"><path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+            <div class="j-label">Pagamento</div>
+            <div class="j-score">7.9</div>
+            <div class="j-note">Caixa ágil apesar da fila</div>
+          </div>
+          <div class="j-step jm">
+            <div class="j-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="#7a5b1a"><path d="M13.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM9.8 8.9L7 23h2.1l1.8-8 2.1 2v6h2v-7.5l-2.1-2 .6-3C14.8 12 16.8 13 19 13v-2c-1.9 0-3.5-1-4.3-2.4l-1-1.6c-.4-.6-1-1-1.7-1-.3 0-.5.1-.8.1L6 8.3V13h2V9.6l1.8-.7"/></svg></div>
+            <div class="j-label">Saída</div>
+            <div class="j-score">7.1</div>
+            <div class="j-note">Sem despedida da equipe</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHANNELS -->
+    <div id="sec-canais">
+      <div class="sec-hd">
+        <div><div class="sec-title">Análise por Canal <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Compara a qualidade da experiência entre o atendimento presencial e os canais digitais (WhatsApp, Instagram, Facebook, Telefone).</div></div></div><div class="sec-sub">Omnichannel — performance comparada</div></div>
+        <span class="badge warn">Digital precisa de atenção</span>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Score por canal</div><div class="card-sub">Nota média de cada canal de contato</div></div></div>
+          <div>
+            <div class="channel-row">
+              <div class="ch-icon" style="background:#F0FECF;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#7E9B36"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div>
+              <div style="flex:1;"><div class="ch-name">Presencial</div><div class="ch-sub">6 avaliações este mês</div><div class="ch-track"><div class="ch-fill" style="width:77%;background:var(--green);"></div></div></div>
+              <div class="ch-score" style="color:var(--green-dark);">77%</div>
+            </div>
+            <div class="channel-row">
+              <div class="ch-icon" style="background:#E8F5E9;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#25D366"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/></svg></div>
+              <div style="flex:1;"><div class="ch-name">WhatsApp</div><div class="ch-sub">2 avaliações este mês</div><div class="ch-track"><div class="ch-fill" style="width:64%;background:var(--gold);"></div></div></div>
+              <div class="ch-score" style="color:#7a5b1a;">64%</div>
+            </div>
+            <div class="channel-row">
+              <div class="ch-icon" style="background:#fce4ec;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#E1306C"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069z"/></svg></div>
+              <div style="flex:1;"><div class="ch-name">Instagram</div><div class="ch-sub">1 avaliação este mês</div><div class="ch-track"><div class="ch-fill" style="width:58%;background:var(--red);"></div></div></div>
+              <div class="ch-score" style="color:var(--red-dark);">58%</div>
+            </div>
+            <div class="channel-row">
+              <div class="ch-icon" style="background:#e8eaf6;"><svg width="18" height="18" viewBox="0 0 24 24" fill="#3b5998"><path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm13 2h-2.5A3.5 3.5 0 0 0 12 8.5V11h-2v3h2v7h3v-7h3v-3h-3V9a1 1 0 0 1 1-1h2V5z"/></svg></div>
+              <div style="flex:1;"><div class="ch-name">Facebook</div><div class="ch-sub">1 avaliação este mês</div><div class="ch-track"><div class="ch-fill" style="width:61%;background:var(--gold);"></div></div></div>
+              <div class="ch-score" style="color:#7a5b1a;">61%</div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Principais problemas por canal</div></div></div>
+          <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;">
+            <div style="background:var(--green-soft);border-radius:10px;padding:12px 14px;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--green-dark);margin-bottom:6px;">📍 Presencial — Score 77%</div>
+              <div style="font-size:12px;color:var(--green-dark);">✓ Melhor canal · Limpeza e ambiente bem avaliados</div>
+              <div style="font-size:12px;color:var(--mid);margin-top:3px;">⚠ Problema: comportamento da equipe</div>
+            </div>
+            <div style="background:var(--gold-light);border-radius:10px;padding:12px 14px;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#7a5b1a;margin-bottom:6px;">💬 WhatsApp — Score 64%</div>
+              <div style="font-size:12px;color:var(--mid);">⚠ Tempo de resposta acima de 2h em 50% dos casos</div>
+              <div style="font-size:12px;color:var(--mid);margin-top:3px;">⚠ Respostas genéricas, sem personalização</div>
+            </div>
+            <div style="background:var(--red-light);border-radius:10px;padding:12px 14px;">
+              <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--red-dark);margin-bottom:6px;">📸 Instagram — Score 58%</div>
+              <div style="font-size:12px;color:var(--red-dark);">✗ Comentários sem resposta (3 casos)</div>
+              <div style="font-size:12px;color:var(--mid);margin-top:3px;">✗ DMs respondidos apenas 1× por semana</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TEMPORAL + VARIABILITY -->
+    <div id="sec-temporal" class="g2">
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">Evolução do Índice <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Histórico do índice de saúde mês a mês. A linha tracejada é a meta. Identifica tendências de melhora ou piora.</div></div></div><div class="card-sub">Últimos 10 meses + meta</div></div><span class="badge pos">↑ Tendência positiva</span></div>
+        <div class="chart-box" style="height:200px;"><canvas id="chartEvol"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">Performance por Categoria <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Comparação do score de cada categoria entre o mês atual e o anterior. Identifica onde houve melhora ou piora.</div></div></div></div></div>
+        <div class="chart-box" style="height:200px;"><canvas id="chartCat"></canvas></div>
+      </div>
+    </div>
+
+    <!-- BENCHMARK + VARIABILITY -->
+    <div id="sec-bench" class="g2">
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">Benchmark vs. Setor <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Compara seu score em cada categoria com a média das padarias na plataforma. A linha cinza indica a média do setor.</div></div></div><div class="card-sub">Linha cinza = média das padarias</div></div><span class="badge info">3ª no ramo</span></div>
+        <div>
+          <div class="bench-row"><span class="bench-lbl">Limpeza <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Avaliação das condições de higiene e organização do espaço físico.</div></div></span><div class="bench-track"><div class="bench-fill" style="width:81%;background:var(--green);"><div class="bench-avg" style="left:72%"></div></div></div><span class="bench-pct" style="color:var(--green-dark);">81%</span><span class="bench-diff" style="background:var(--green-soft);color:var(--green-dark);">+9%</span></div>
+          <div class="bench-row"><span class="bench-lbl">Atendimento <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Avalia comportamento, cordialidade e eficiência da equipe.</div></div></span><div class="bench-track"><div class="bench-fill" style="width:58%;background:var(--red);"><div class="bench-avg" style="left:74%"></div></div></div><span class="bench-pct" style="color:var(--red-dark);">58%</span><span class="bench-diff" style="background:var(--red-light);color:var(--red-dark);">−16%</span></div>
+          <div class="bench-row"><span class="bench-lbl">Jornada <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Fluxo completo de compra — da entrada ao pagamento.</div></div></span><div class="bench-track"><div class="bench-fill" style="width:72%;background:var(--gold);"><div class="bench-avg" style="left:68%"></div></div></div><span class="bench-pct" style="color:#7a5b1a;">72%</span><span class="bench-diff" style="background:var(--gold-light);color:#7a5b1a;">+4%</span></div>
+          <div class="bench-row"><span class="bench-lbl">Ambiente <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Som, temperatura, iluminação e conforto do espaço.</div></div></span><div class="bench-track"><div class="bench-fill" style="width:79%;background:var(--green);"><div class="bench-avg" style="left:70%"></div></div></div><span class="bench-pct" style="color:var(--green-dark);">79%</span><span class="bench-diff" style="background:var(--green-soft);color:var(--green-dark);">+9%</span></div>
+          <div class="bench-row"><span class="bench-lbl">Tempo espera <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Velocidade de atendimento e percepção de agilidade pelo cliente.</div></div></span><div class="bench-track"><div class="bench-fill" style="width:65%;background:var(--gold);"><div class="bench-avg" style="left:67%"></div></div></div><span class="bench-pct" style="color:#7a5b1a;">65%</span><span class="bench-diff" style="background:var(--red-light);color:var(--red-dark);">−2%</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">Consistência da Experiência <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Mede a variabilidade das notas. Alta dispersão (σ alto) significa que a experiência é inconsistente — às vezes boa, às vezes ruim.</div></div></div><div class="card-sub">Cada ponto = uma avaliação. Dispersão = inconsistência</div></div></div>
+        <div>
+          <div class="var-row"><span class="var-lbl">Limpeza <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">σ baixo = experiência consistente e previsível.</div></div></span><div class="var-dots" id="vd-limp"></div><span class="var-std">σ 4.2</span><span class="var-badge" style="background:var(--green-soft);color:var(--green-dark);">Estável</span></div>
+          <div class="var-row"><span class="var-lbl">Atendimento</span><div class="var-dots" id="vd-at"></div><span class="var-std">σ 18.7</span><span class="var-badge" style="background:var(--red-light);color:var(--red-dark);">Irregular</span></div>
+          <div class="var-row"><span class="var-lbl">Jornada</span><div class="var-dots" id="vd-jo"></div><span class="var-std">σ 9.1</span><span class="var-badge" style="background:var(--gold-light);color:#7a5b1a;">Moderado</span></div>
+          <div class="var-row"><span class="var-lbl">Ambiente</span><div class="var-dots" id="vd-am"></div><span class="var-std">σ 3.8</span><span class="var-badge" style="background:var(--green-soft);color:var(--green-dark);">Estável</span></div>
+          <div class="var-row"><span class="var-lbl">Tempo</span><div class="var-dots" id="vd-te"></div><span class="var-std">σ 11.4</span><span class="var-badge" style="background:var(--gold-light);color:#7a5b1a;">Moderado</span></div>
+        </div>
+        <div style="margin:0 18px 18px;padding:10px 13px;background:var(--red-light);border-radius:9px;font-size:11px;color:var(--red-dark);"><strong>⚠ Atenção:</strong> Atendimento inconsistente — a nota oscila muito. A experiência depende de quem está atendendo.</div>
+      </div>
+    </div>
+
+    <!-- PREDICTIVE + INSIGHTS -->
+    <div id="sec-insights" class="g12">
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">Previsão Preditiva <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Estimativa do índice para o próximo mês com base na tendência atual. Mostra dois cenários: sem ação e resolvendo os 3 problemas prioritários.</div></div></div></div></div>
+        <div class="pred-box">
+          <div class="pred-col">
+            <div class="pred-scenario">Sem ação</div>
+            <div class="pred-val" style="color:var(--red-dark);">68<span style="font-size:18px;color:var(--muted);">%</span></div>
+            <div class="pred-sub" style="color:var(--red-dark);">↓ −5 pontos</div>
+          </div>
+          <div class="pred-col">
+            <div class="pred-scenario">Top 3 resolvidos</div>
+            <div class="pred-val" style="color:var(--green-dark);">86<span style="font-size:18px;color:var(--muted);">%</span></div>
+            <div class="pred-sub" style="color:var(--green-dark);">↑ +13 pontos</div>
+          </div>
+        </div>
+        <div class="pred-alert"><div class="pad" style="background:var(--red);"></div><div class="pad-text"><strong>Risco alto:</strong> Comportamento da equipe continua deteriorando.</div></div>
+        <div class="pred-alert"><div class="pad" style="background:var(--gold);"></div><div class="pad-text"><strong>Alerta:</strong> Sextas-feiras à tarde concentram 60% das reclamações.</div></div>
+        <div class="pred-alert"><div class="pad" style="background:var(--green);"></div><div class="pad-text"><strong>Oportunidade:</strong> Limpeza e ambiente destacados — explore no marketing.</div></div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">✦ Insights Automáticos <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Análises geradas automaticamente com base nos padrões dos dados coletados. Ajudam a tomar decisões mais rápidas.</div></div></div><div class="card-sub">Análises geradas com base nos dados do período</div></div></div>
+        <div>
+          <div class="insight-item"><div class="insight-ic" style="background:var(--red-light);"><svg width="16" height="16" viewBox="0 0 24 24" fill="var(--red)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div class="insight-text">Resolver os <strong>problemas de conduta da equipe</strong> pode aumentar o índice em até <strong>+17 pontos</strong> no próximo ciclo de avaliação.</div><div class="insight-val" style="background:var(--green-soft);color:var(--green-dark);">+17pts</div></div>
+          <div class="insight-item"><div class="insight-ic" style="background:var(--gold-light);"><svg width="16" height="16" viewBox="0 0 24 24" fill="var(--gold)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg></div><div class="insight-text">Problemas de fila ocorrem principalmente às <strong>sextas entre 11h–14h</strong>. Um colaborador extra nesse turno resolve.</div><div class="insight-val" style="background:var(--gold-light);color:#7a5b1a;">+8pts</div></div>
+          <div class="insight-item"><div class="insight-ic" style="background:var(--blue-light);"><svg width="16" height="16" viewBox="0 0 24 24" fill="var(--blue)"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div><div class="insight-text"><strong>Instagram e WhatsApp</strong> têm tempo médio de resposta superior a 4h. Resposta em até 1h pode melhorar o score digital em +15%.</div><div class="insight-val" style="background:var(--blue-light);color:#1a56db;">Digital</div></div>
+          <div class="insight-item"><div class="insight-ic" style="background:var(--purple-light);"><svg width="16" height="16" viewBox="0 0 24 24" fill="var(--purple)"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3z"/></svg></div><div class="insight-text">A <strong>Maria (caixa 1)</strong> tem nota consistentemente alta (91%). Use seu perfil como referência para treinar toda a equipe.</div><div class="insight-val" style="background:var(--purple-light);color:var(--purple);">+5pts</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ACTIONS + COLLAB -->
+    <div id="sec-actions" class="g2">
+      <div class="card">
+        <div class="card-hd">
+          <div><div class="card-title">Ações Recomendadas <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Checklist priorizado automaticamente. Marque como concluída quando executar a ação.</div></div></div><div class="card-sub">Priorizado por impacto no índice</div></div>
+          <div style="display:flex;gap:7px;align-items:center;">
+            <span style="font-size:11px;color:var(--muted);">3/7 feitas</span>
+            <div style="width:56px;height:5px;background:var(--border);border-radius:99px;overflow:hidden;"><div style="width:43%;height:100%;background:var(--green);border-radius:99px;"></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="ac-item"><div class="ac-check" onclick="toggleAc(this)"></div><span class="ac-text">Treinamento de conduta profissional com toda equipe</span><span class="ac-pri h">Urgente</span></div>
+          <div class="ac-item"><div class="ac-check" onclick="toggleAc(this)"></div><span class="ac-text">Reforçar equipe nas sextas das 11h às 14h</span><span class="ac-pri h">Urgente</span></div>
+          <div class="ac-item"><div class="ac-check" onclick="toggleAc(this)"></div><span class="ac-text">Criar processo de resposta no Instagram em até 2h</span><span class="ac-pri m">Média</span></div>
+          <div class="ac-item"><div class="ac-check" onclick="toggleAc(this)"></div><span class="ac-text">Revisar fluxo de pesagem e sinalizar fila</span><span class="ac-pri m">Média</span></div>
+          <div class="ac-item"><div class="ac-check done" onclick="toggleAc(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span class="ac-text done">Corrigir temperatura do ar-condicionado</span><span class="ac-pri d">Feita</span></div>
+          <div class="ac-item"><div class="ac-check done" onclick="toggleAc(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span class="ac-text done">Limpeza profunda dos freezers</span><span class="ac-pri d">Feita</span></div>
+          <div class="ac-item"><div class="ac-check done" onclick="toggleAc(this)"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span class="ac-text done">Reorganizar exposição de produtos no balcão</span><span class="ac-pri d">Feita</span></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hd"><div><div class="card-title">Análise por Colaborador <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Ranking de qualidade por colaborador baseado nas avaliações. Identifica quem está se destacando e quem precisa de apoio.</div></div></div><div class="card-sub">Ranking de atendimento — agosto 2024</div></div></div>
+        <div>
+          <div class="collab-row"><div class="cav" style="background:#F0FECF;color:#365A25;">M</div><div style="flex:1;"><div class="c-name">Maria — caixa 1</div><div class="c-sub">8 avaliações · melhor nota</div><div class="c-bar"><div class="c-fill" style="width:91%;background:var(--green);"></div></div></div><div class="c-pct" style="color:var(--green-dark);">91%</div></div>
+          <div class="collab-row"><div class="cav" style="background:#EDE8F5;color:#6659A0;">J</div><div style="flex:1;"><div class="c-name">João — balcão</div><div class="c-sub">5 avaliações</div><div class="c-bar"><div class="c-fill" style="width:78%;background:var(--gold);"></div></div></div><div class="c-pct" style="color:#7a5b1a;">78%</div></div>
+          <div class="collab-row"><div class="cav" style="background:#FFF1BF;color:#CEA351;">R</div><div style="flex:1;"><div class="c-name">Roberto — caixa 2</div><div class="c-sub">6 avaliações</div><div class="c-bar"><div class="c-fill" style="width:65%;background:var(--gold);"></div></div></div><div class="c-pct" style="color:#7a5b1a;">65%</div></div>
+          <div class="collab-row"><div class="cav" style="background:#FDD3D0;color:#b94040;">C</div><div style="flex:1;"><div class="c-name">Carlos — balcão pães</div><div class="c-sub">4 avaliações ⚠</div><div class="c-bar"><div class="c-fill" style="width:42%;background:var(--red);"></div></div></div><div class="c-pct" style="color:var(--red-dark);">42%</div></div>
+        </div>
+        <div style="margin:0 18px 18px;padding:10px 13px;background:var(--gold-light);border-radius:9px;font-size:11px;color:#7a5b1a;"><strong>💡 Dica:</strong> Analise o que Maria faz diferente — nota consistentemente alta. Replique no treinamento.</div>
+      </div>
+    </div>
+
+    <!-- EVENTS -->
+    <div id="sec-events">
+      <div class="sec-hd">
+        <div><div class="sec-title">Evidências Registradas <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Eventos reais coletados pelos avaliadores. Servem como prova do que foi observado e ajudam a embasar as decisões.</div></div></div><div class="sec-sub">Eventos coletados no período — presencial e digital</div></div>
+        <div style="display:flex;gap:6px;"><span class="badge pos">12 positivos</span><span class="badge neg">10 negativos</span></div>
+      </div>
+      <div class="g2">
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Negativos — Prioridade</div></div></div>
+          <div>
+            <div class="ev-item"><div class="ev-ic neg"><svg width="14" height="14" viewBox="0 0 24 24" fill="#b94040"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div><div style="flex:1;"><div class="ev-cat">Pessoas <span class="ev-ch" style="background:var(--green-soft);color:var(--green-dark);">Presencial</span></div><div class="ev-desc">Funcionários discutindo na presença de clientes, gerando constrangimento</div></div><div class="ev-time">Sex 08/08 11h</div></div>
+            <div class="ev-item"><div class="ev-ic neg"><svg width="14" height="14" viewBox="0 0 24 24" fill="#b94040"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div><div style="flex:1;"><div class="ev-cat">Atendimento <span class="ev-ch" style="background:#e8f4fd;color:#1a56db;">WhatsApp</span></div><div class="ev-desc">Resposta demorou 4h30min. Cliente já havia ido a outro lugar</div></div><div class="ev-time">Qui 07/08 14h</div></div>
+            <div class="ev-item"><div class="ev-ic neg"><svg width="14" height="14" viewBox="0 0 24 24" fill="#b94040"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div><div style="flex:1;"><div class="ev-cat">Jornada <span class="ev-ch" style="background:var(--green-soft);color:var(--green-dark);">Presencial</span></div><div class="ev-desc">Cliente obrigado a esperar pesagem enquanto outros passam na frente na fila</div></div><div class="ev-time">Ter 05/08 12h</div></div>
+            <div class="ev-item"><div class="ev-ic neg"><svg width="14" height="14" viewBox="0 0 24 24" fill="#b94040"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></div><div style="flex:1;"><div class="ev-cat">Digital <span class="ev-ch" style="background:#fce4ec;color:#E1306C;">Instagram</span></div><div class="ev-desc">Comentário sem resposta há 3 dias sobre produto indisponível</div></div><div class="ev-time">Seg 04/08 10h</div></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hd"><div><div class="card-title">Positivos — Destaques</div></div></div>
+          <div>
+            <div class="ev-item"><div class="ev-ic pos"><svg width="14" height="14" viewBox="0 0 24 24" fill="#365A25"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div style="flex:1;"><div class="ev-cat">Jornada <span class="ev-ch" style="background:var(--green-soft);color:var(--green-dark);">Presencial</span></div><div class="ev-desc">Agilidade ao passar as compras apesar de grande fila no caixa</div></div><div class="ev-time">Sex 08/08 12h</div></div>
+            <div class="ev-item"><div class="ev-ic pos"><svg width="14" height="14" viewBox="0 0 24 24" fill="#365A25"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div style="flex:1;"><div class="ev-cat">Atendimento <span class="ev-ch" style="background:#e8f4fd;color:#1a56db;">WhatsApp</span></div><div class="ev-desc">Resposta rápida e personalizada com foto do produto solicitado</div></div><div class="ev-time">Qua 06/08 09h</div></div>
+            <div class="ev-item"><div class="ev-ic pos"><svg width="14" height="14" viewBox="0 0 24 24" fill="#365A25"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div style="flex:1;"><div class="ev-cat">Condições <span class="ev-ch" style="background:var(--green-soft);color:var(--green-dark);">Presencial</span></div><div class="ev-desc">Gôndolas muito bem organizadas, produtos fáceis de localizar</div></div><div class="ev-time">Ter 05/08 10h</div></div>
+            <div class="ev-item"><div class="ev-ic pos"><svg width="14" height="14" viewBox="0 0 24 24" fill="#365A25"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><div style="flex:1;"><div class="ev-cat">Pessoas <span class="ev-ch" style="background:var(--green-soft);color:var(--green-dark);">Presencial</span></div><div class="ev-desc">Colaboradora acompanhou cliente até o produto e explicou variedades disponíveis</div></div><div class="ev-time">Seg 04/08 11h</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- IMPACT -->
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">Impacto no Negócio <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Estimativas baseadas nos scores de satisfação e nos padrões de comportamento dos avaliadores. Não são métricas reais de vendas.</div></div></div><div class="card-sub">Estimativas baseadas nos dados de qualidade coletados</div></div></div>
+      <div class="impact-grid">
+        <div class="impact-item"><div class="impact-ic" style="background:var(--green-soft);"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--green)"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8z"/></svg></div><div><div class="impact-label">Satisfação estimada <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">% de clientes satisfeitos com a experiência geral, estimado com base nas notas coletadas.</div></div></div><div class="impact-desc">Clientes com experiência positiva</div><div class="impact-val" style="color:var(--green-dark);">87%</div></div></div>
+        <div class="impact-item"><div class="impact-ic" style="background:var(--gold-light);"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--gold)"><path d="M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96C5 16.1 6.9 18 9 18h12v-2H9.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63H19c.75 0 1.41-.41 1.75-1.03l3.58-6.49A1 1 0 0 0 23.42 5H5.21l-.94-2H1z"/></svg></div><div><div class="impact-label">Taxa de retorno <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Estimativa de clientes que voltarão ao estabelecimento com base no nível de satisfação.</div></div></div><div class="impact-desc">Clientes propensos a voltar</div><div class="impact-val" style="color:#7a5b1a;">71%</div></div></div>
+        <div class="impact-item"><div class="impact-ic" style="background:var(--red-light);"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--red)"><path d="M11 15h2v2h-2zm0-8h2v6h-2zm.99-5C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2z"/></svg></div><div><div class="impact-label">Risco de churn <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Estimativa de clientes que podem não voltar por insatisfação com a experiência atual.</div></div></div><div class="impact-desc">Clientes insatisfeitos em risco</div><div class="impact-val" style="color:var(--red-dark);">29%</div></div></div>
+        <div class="impact-item"><div class="impact-ic" style="background:var(--purple-light);"><svg width="20" height="20" viewBox="0 0 24 24" fill="var(--purple)"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3z"/></svg></div><div><div class="impact-label">NPS estimado <div class="tip-wrap"><div class="tip-icon">?</div><div class="tip-box">Net Promoter Score projetado com base nas notas. Acima de 50 é considerado excelente.</div></div></div><div class="impact-desc">Net Promoter Score projetado</div><div class="impact-val" style="color:var(--purple);">+32</div></div></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div id="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="twr"><span class="twl">Período</span><select class="tws"><option>Agosto 2024</option><option>Julho 2024</option><option>Junho 2024</option></select></div>
+  <div class="twr"><span class="twl">Status</span><select class="tws" onchange="setStatus(this.value)"><option value="alert">Em alerta</option><option value="healthy">Saudável</option><option value="critical">Crítico</option></select></div>
+  <div class="twr"><span class="twl">Comparar v2</span><a class="tws" href="get5-dashboard-v2.html">Abrir v2 →</a></div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"period":"Agosto 2024","status":"alert"}/*EDITMODE-END*/;
+Chart.defaults.font.family = "'Rethink Sans', sans-serif";
+Chart.defaults.color = '#75687E';
+
+// Evolution chart
+new Chart(document.getElementById('chartEvol'), {
+  type: 'line',
+  data: {
+    labels: ['nov','dez','jan','fev','mar','abr','mai','jun','jul','ago'],
+    datasets: [
+      { label: 'Índice', data: [0,0,35,39,42,19,28,40,65,73], borderColor: '#CEA351', backgroundColor: 'rgba(206,163,81,0.07)', borderWidth: 2.5, pointBackgroundColor: '#CEA351', pointRadius: [0,0,3,3,3,3,3,3,3,5], pointHoverRadius: 6, fill: true, tension: 0.4 },
+      { label: 'Meta', data: [90,90,90,90,90,90,90,90,90,90], borderColor: 'rgba(126,155,54,0.3)', borderDash: [4,4], borderWidth: 1.5, pointRadius: 0, fill: false }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => ` ${c.parsed.y}%` } } },
+    scales: { x: { grid: { display: false }, border: { display: false } }, y: { min: 0, max: 100, grid: { color: '#F0EFF2' }, border: { display: false }, ticks: { callback: v => v+'%', stepSize: 25 } } }
+  }
+});
+
+// Category chart
+new Chart(document.getElementById('chartCat'), {
+  type: 'bar',
+  data: {
+    labels: ['Limpeza','Pessoas','Jornada','Ambiente','Tempo'],
+    datasets: [
+      { label: 'Julho', data: [78,62,68,76,70], backgroundColor: 'rgba(206,163,81,0.28)', borderRadius: 4 },
+      { label: 'Agosto', data: [81,58,72,79,65], backgroundColor: ['#7E9B36','#E66A63','#CEA351','#7E9B36','#CEA351'], borderRadius: 4 }
+    ]
+  },
+  options: { responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { size: 11 } } } },
+    scales: { x: { grid: { display: false }, border: { display: false } }, y: { min: 0, max: 100, grid: { color: '#F0EFF2' }, border: { display: false }, ticks: { callback: v => v+'%', stepSize: 25 } } }
+  }
+});
+
+// Variability dots
+function renderDots(id, vals, color) {
+  const c = document.getElementById(id);
+  if (!c) return;
+  vals.forEach(v => {
+    const d = document.createElement('div');
+    d.className = 'vd';
+    d.style.background = color;
+    d.style.opacity = (v/100).toFixed(2);
+    d.title = v + '%';
+    c.appendChild(d);
+  });
+}
+renderDots('vd-limp', [80,82,79,83,81,80,82], 'var(--green)');
+renderDots('vd-at', [80,42,90,28,74,52,89], 'var(--red)');
+renderDots('vd-jo', [70,65,75,60,72,69,74], 'var(--gold)');
+renderDots('vd-am', [79,78,80,79,78,80,79], 'var(--green)');
+renderDots('vd-te', [72,53,78,60,65,80,61], 'var(--gold)');
+
+// Toggle action
+function toggleAc(el) {
+  el.classList.toggle('done');
+  const txt = el.nextElementSibling;
+  txt.classList.toggle('done');
+  const pri = txt.nextElementSibling;
+  if (el.classList.contains('done')) {
+    el.innerHTML = '<svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>';
+    pri.textContent = 'Feita'; pri.className = 'ac-pri d';
+  } else {
+    el.innerHTML = '';
+    pri.textContent = 'Pendente'; pri.className = 'ac-pri m';
+  }
+}
+
+// Channel filter
+function setChannel(btn, ch) {
+  document.querySelectorAll('.hd-btn').forEach(b => b.classList.remove('active-filter'));
+  btn.classList.add('active-filter');
+}
+
+// Scroll
+function scrollToId(id) {
+  document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function activeSec(btn) {
+  document.querySelectorAll('.snb').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// Tweaks
+function setStatus(v) {
+  const chip = document.querySelector('.status-chip');
+  chip.className = 'status-chip ' + v;
+  chip.textContent = v === 'healthy' ? '✓ Saudável' : v === 'critical' ? '🔴 Crítico' : '⚠ Em alerta';
+}
+
+window.addEventListener('message', e => {
+  if (e.data?.type === '__activate_edit_mode') document.getElementById('tweaks-panel').style.display = 'block';
+  if (e.data?.type === '__deactivate_edit_mode') document.getElementById('tweaks-panel').style.display = 'none';
+});
+window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+// Smart tooltip positioning — always on top, never clipped
+document.querySelectorAll('.tip-wrap').forEach(wrap => {
+  const icon = wrap.querySelector('.tip-icon');
+  const box = wrap.querySelector('.tip-box');
+  if (!icon || !box) return;
+
+  wrap.addEventListener('mouseenter', () => {
+    const r = icon.getBoundingClientRect();
+    const bw = 210;
+    // horizontal center on icon, clamped to viewport
+    let left = r.left + r.width / 2 - bw / 2;
+    left = Math.max(10, Math.min(left, window.innerWidth - bw - 10));
+    // prefer above; flip below if not enough space
+    const spaceAbove = r.top;
+    const boxH = 80; // rough estimate
+    if (spaceAbove > boxH + 12) {
+      box.style.top = (r.top - boxH - 10 + window.scrollY) + 'px';
+      box.classList.remove('flip');
+    } else {
+      box.style.top = (r.bottom + 10 + window.scrollY) + 'px';
+      box.classList.add('flip');
+    }
+    box.style.left = left + 'px';
+    box.style.position = 'fixed';
+    box.style.display = 'block';
+  });
+  wrap.addEventListener('mouseleave', () => { box.style.display = 'none'; });
+});
+
+window.addEventListener('beforeunload', () => localStorage.setItem('g5v3-y', window.scrollY));
+window.addEventListener('load', () => { const y = localStorage.getItem('g5v3-y'); if (y) window.scrollTo(0, +y); });
+</script>
+</body>
+</html>

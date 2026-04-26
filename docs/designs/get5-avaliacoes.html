@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Avaliações</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.eval-row td.score { font-weight:800; font-size:14px; }
+.eval-row td.score.g { color:var(--green-dark); }
+.eval-row td.score.m { color:#7a5b1a; }
+.eval-row td.score.b { color:var(--red-dark); }
+.tag { font-size:10px; font-weight:700; padding:3px 9px; border-radius:99px; }
+.tag.pres { background:var(--green-soft); color:var(--green-dark); }
+.tag.dig { background:var(--blue-light); color:#1a56db; }
+.tag.com { background:var(--green-soft); color:var(--green-dark); }
+.tag.rev { background:var(--gold-light); color:#7a5b1a; }
+.tag.dra { background:var(--surface); color:var(--muted); }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('avaliacoes'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Avaliações</div><div class="page-sub">Todas as avaliações recebidas e em revisão</div></div>
+    <div class="toolbar">
+      <div class="search"><svg width="14" height="14" viewBox="0 0 24 24" fill="#75687E"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg><input placeholder="Buscar avaliação, avaliador, local..."></div>
+      <button class="btn-sm">Período ▾</button>
+      <button class="btn-sm">Canal ▾</button>
+      <button class="btn-sm">Status ▾</button>
+    </div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-gold"><div class="kpi-label">Total no mês</div><div class="kpi-val">142</div><div class="kpi-delta up">↑ 18% vs jul</div></div>
+    <div class="kpi c-green"><div class="kpi-label">Score médio</div><div class="kpi-val">73<span class="kpi-unit">%</span></div><div class="kpi-delta up">↑ 4 pts</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Em revisão</div><div class="kpi-val">8</div><div class="kpi-sub">Aguardando aprovação</div></div>
+    <div class="kpi c-red"><div class="kpi-label">Críticas</div><div class="kpi-val">12</div><div class="kpi-sub">Score &lt; 50%</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">Avaliações recentes</div><div class="card-sub">142 resultados · ordenadas por data</div></div><div class="sec-nav"><button class="snb active">Todas</button><button class="snb">Presencial</button><button class="snb">Digital</button><button class="snb">Em revisão</button></div></div>
+    <table class="tbl">
+      <thead><tr><th>Data</th><th>Avaliador</th><th>Loja</th><th>Canal</th><th>Score</th><th>NPS</th><th>Itens</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+        <tr class="eval-row"><td>25/abr 15:17</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--gold);">A</div>Ana M.</div></td><td>Padaria Real — Paulista</td><td><span class="tag pres">Presencial</span></td><td class="score m">73%</td><td>7</td><td>28</td><td><span class="badge info">Em revisão</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>25/abr 12:42</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--purple);">L</div>Lucas P.</div></td><td>Padaria Real — Vila Nova</td><td><span class="tag dig">WhatsApp</span></td><td class="score g">88%</td><td>9</td><td>14</td><td><span class="badge pos">Aprovada</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>24/abr 19:08</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--green);">M</div>Marina S.</div></td><td>Trigo & Arte</td><td><span class="tag pres">Presencial</span></td><td class="score b">42%</td><td>3</td><td>26</td><td><span class="badge neg">Crítica</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>24/abr 16:30</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--red);">R</div>Rafael C.</div></td><td>Café Central</td><td><span class="tag dig">Instagram</span></td><td class="score g">81%</td><td>8</td><td>12</td><td><span class="badge pos">Aprovada</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>24/abr 14:15</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--blue);">B</div>Bruna O.</div></td><td>Padaria Real — Paulista</td><td><span class="tag pres">Presencial</span></td><td class="score g">76%</td><td>8</td><td>30</td><td><span class="badge pos">Aprovada</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>23/abr 11:50</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--gold);">T</div>Tiago R.</div></td><td>Padaria Real — Vila Nova</td><td><span class="tag pres">Presencial</span></td><td class="score m">67%</td><td>6</td><td>27</td><td><span class="badge info">Em revisão</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>23/abr 09:22</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--purple);">F</div>Fernanda L.</div></td><td>Café Central</td><td><span class="tag dig">Telefone</span></td><td class="score b">38%</td><td>2</td><td>10</td><td><span class="badge neg">Crítica</span></td><td><button class="btn-sm">Ver</button></td></tr>
+        <tr class="eval-row"><td>22/abr 18:44</td><td><div style="display:flex;align-items:center;gap:8px;"><div class="avc" style="background:var(--green);">P</div>Pedro V.</div></td><td>Trigo & Arte</td><td><span class="tag pres">Presencial</span></td><td class="score g">79%</td><td>8</td><td>28</td><td><span class="badge pos">Aprovada</span></td><td><button class="btn-sm">Ver</button></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</div>
+</body></html>

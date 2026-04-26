@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Digital</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.ch-card { background:var(--white); border:1px solid var(--border); border-radius:14px; padding:18px; }
+.ch-top { display:flex; align-items:center; gap:12px; margin-bottom:14px; }
+.ch-ic { width:44px; height:44px; border-radius:11px; display:flex; align-items:center; justify-content:center; flex-shrink:0; }
+.ch-name { font-size:15px; font-weight:800; }
+.ch-meta { font-size:11px; color:var(--muted); }
+.ch-stats { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:10px; }
+.ch-stat-val { font-size:18px; font-weight:800; }
+.ch-stat-lbl { font-size:10px; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; }
+.msg-row { display:flex; gap:10px; padding:12px 18px; border-bottom:1px solid var(--border); }
+.msg-row:last-child { border-bottom:none; }
+.msg-av { width:32px; height:32px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; flex-shrink:0; }
+.msg-text { font-size:12px; color:var(--mid); line-height:1.5; }
+.msg-meta { font-size:10px; color:var(--muted); margin-top:3px; display:flex; gap:6px; align-items:center; }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('digital'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Canal · Digital</div><div class="page-sub">Avaliações via WhatsApp, Instagram, Facebook e Telefone</div></div>
+    <div class="toolbar"><button class="btn-sm">Período ▾</button></div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-green"><div class="kpi-label">Conversas no mês</div><div class="kpi-val">44</div><div class="kpi-delta up">↑ 22%</div></div>
+    <div class="kpi c-gold"><div class="kpi-label">Score médio</div><div class="kpi-val">78<span class="kpi-unit">%</span></div><div class="kpi-delta up">↑ 5 pts</div></div>
+    <div class="kpi c-red"><div class="kpi-label">Tempo médio resp.</div><div class="kpi-val">4<span class="kpi-unit">h32</span></div><div class="kpi-delta dn">Acima da meta (2h)</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Taxa de resolução</div><div class="kpi-val">87<span class="kpi-unit">%</span></div></div>
+  </div>
+
+  <div class="g4">
+    <div class="ch-card"><div class="ch-top"><div class="ch-ic" style="background:var(--green-soft);">💬</div><div><div class="ch-name">WhatsApp</div><div class="ch-meta">Canal #1</div></div></div><div class="ch-stats"><div><div class="ch-stat-val" style="color:var(--green-dark);">22</div><div class="ch-stat-lbl">conversas</div></div><div><div class="ch-stat-val">82%</div><div class="ch-stat-lbl">score</div></div><div><div class="ch-stat-val">2h18</div><div class="ch-stat-lbl">resp.</div></div></div></div>
+    <div class="ch-card"><div class="ch-top"><div class="ch-ic" style="background:var(--purple-light);">📷</div><div><div class="ch-name">Instagram</div><div class="ch-meta">DMs e comentários</div></div></div><div class="ch-stats"><div><div class="ch-stat-val">12</div><div class="ch-stat-lbl">conversas</div></div><div><div class="ch-stat-val">76%</div><div class="ch-stat-lbl">score</div></div><div><div class="ch-stat-val">5h48</div><div class="ch-stat-lbl">resp.</div></div></div></div>
+    <div class="ch-card"><div class="ch-top"><div class="ch-ic" style="background:var(--blue-light);">👍</div><div><div class="ch-name">Facebook</div><div class="ch-meta">Mensagens</div></div></div><div class="ch-stats"><div><div class="ch-stat-val">7</div><div class="ch-stat-lbl">conversas</div></div><div><div class="ch-stat-val">71%</div><div class="ch-stat-lbl">score</div></div><div><div class="ch-stat-val">8h12</div><div class="ch-stat-lbl">resp.</div></div></div></div>
+    <div class="ch-card"><div class="ch-top"><div class="ch-ic" style="background:var(--gold-light);">📞</div><div><div class="ch-name">Telefone</div><div class="ch-meta">Ligações registradas</div></div></div><div class="ch-stats"><div><div class="ch-stat-val">3</div><div class="ch-stat-lbl">chamadas</div></div><div><div class="ch-stat-val">68%</div><div class="ch-stat-lbl">score</div></div><div><div class="ch-stat-val">imed.</div><div class="ch-stat-lbl">resp.</div></div></div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">💬 Últimas conversas</div></div><div class="sec-nav"><button class="snb active">Todas</button><button class="snb">WhatsApp</button><button class="snb">Instagram</button><button class="snb">Facebook</button></div></div>
+      <div class="msg-row"><div class="msg-av" style="background:var(--green);">L</div><div style="flex:1;"><div class="msg-text"><strong>Lucas P.</strong> · "Pão de queijo estava divino, parabéns à equipe! Vocês fazem o melhor da região."</div><div class="msg-meta"><span class="badge pos">★ 88%</span><span class="badge info">WhatsApp</span><span>Hoje 12:42</span></div></div></div>
+      <div class="msg-row"><div class="msg-av" style="background:var(--red);">R</div><div style="flex:1;"><div class="msg-text"><strong>Rafael C.</strong> · "Adorei o atendimento da moça do balcão! Voltarei sempre."</div><div class="msg-meta"><span class="badge pos">★ 81%</span><span class="badge info">Instagram</span><span>Ontem 16:30</span></div></div></div>
+      <div class="msg-row"><div class="msg-av" style="background:var(--purple);">F</div><div style="flex:1;"><div class="msg-text"><strong>Fernanda L.</strong> · "Liguei 3x para reclamar do horário de entrega e ninguém retornou. Decepcionante."</div><div class="msg-meta"><span class="badge neg">★ 38%</span><span class="badge warn">Telefone</span><span>2 dias atrás</span></div></div></div>
+      <div class="msg-row"><div class="msg-av" style="background:var(--gold);">M</div><div style="flex:1;"><div class="msg-text"><strong>Mariana D.</strong> · "Comprei pelo WhatsApp e a entrega chegou rapidinho, tudo certo!"</div><div class="msg-meta"><span class="badge pos">★ 92%</span><span class="badge info">WhatsApp</span><span>2 dias atrás</span></div></div></div>
+      <div class="msg-row"><div class="msg-av" style="background:var(--blue);">J</div><div style="flex:1;"><div class="msg-text"><strong>João V.</strong> · "Demorou 8 horas para responder no Facebook. Já tinha comprado em outro lugar."</div><div class="msg-meta"><span class="badge neg">★ 42%</span><span class="badge info">Facebook</span><span>3 dias atrás</span></div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">⏱ SLA de resposta</div></div></div>
+      <div style="padding:0 18px 18px;">
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px;">Meta interna: &lt; 2h</div>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>WhatsApp</span><strong style="color:var(--green-dark);">2h18</strong></div><div class="bar-track"><div class="bar-fill" style="width:60%;background:var(--green);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Instagram</span><strong style="color:#7a5b1a;">5h48</strong></div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--gold);"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Facebook</span><strong style="color:var(--red-dark);">8h12</strong></div><div class="bar-track"><div class="bar-fill" style="width:100%;background:var(--red);"></div></div></div>
+        </div>
+      </div>
+      <div class="card-hd"><div><div class="card-title">📈 Sentimento</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;gap:6px;">
+        <div style="flex:62;height:32px;background:var(--green);border-radius:6px 0 0 6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;">62% positivo</div>
+        <div style="flex:24;height:32px;background:var(--gold);display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:700;">24%</div>
+        <div style="flex:14;height:32px;background:var(--red);border-radius:0 6px 6px 0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:10px;font-weight:700;">14%</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

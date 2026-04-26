@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Eventos</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.tl { position:relative; padding:0 18px 18px; }
+.tl::before { content:''; position:absolute; left:38px; top:0; bottom:0; width:2px; background:var(--border); }
+.tl-item { display:flex; gap:14px; padding:14px 0; align-items:flex-start; position:relative; }
+.tl-dot { width:36px; height:36px; border-radius:50%; display:flex; align-items:center; justify-content:center; flex-shrink:0; z-index:1; font-size:16px; }
+.tl-dot.pos { background:var(--green-soft); border:2px solid var(--green); }
+.tl-dot.neg { background:var(--red-light); border:2px solid var(--red); }
+.tl-dot.warn { background:var(--gold-light); border:2px solid var(--gold); }
+.tl-body { flex:1; background:var(--white); border:1px solid var(--border); border-radius:12px; padding:12px 14px; }
+.tl-meta { display:flex; gap:8px; align-items:center; margin-bottom:4px; flex-wrap:wrap; }
+.tl-cat { font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.08em; }
+.tl-time { font-size:10px; color:var(--muted); margin-left:auto; }
+.tl-title { font-size:13px; font-weight:700; color:var(--dark); margin-bottom:4px; }
+.tl-desc { font-size:12px; color:var(--mid); line-height:1.5; }
+.tl-foot { margin-top:8px; display:flex; gap:8px; flex-wrap:wrap; }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('eventos'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Eventos</div><div class="page-sub">Tudo que aconteceu nas avaliações — destaques, problemas e marcos</div></div>
+    <div class="toolbar"><button class="btn-sm">Período ▾</button><button class="btn-sm">Tipo ▾</button><button class="btn-sm">Loja ▾</button></div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-green"><div class="kpi-label">Eventos positivos</div><div class="kpi-val">87</div><div class="kpi-delta up">↑ 12 vs mês ant.</div></div>
+    <div class="kpi c-red"><div class="kpi-label">Eventos negativos</div><div class="kpi-val">34</div><div class="kpi-delta dn">↑ 5 vs mês ant.</div></div>
+    <div class="kpi c-gold"><div class="kpi-label">Em atenção</div><div class="kpi-val">19</div><div class="kpi-sub">Requerem follow-up</div></div>
+    <div class="kpi c-purple"><div class="kpi-label">Resolvidos</div><div class="kpi-val">52</div><div class="kpi-sub">Ações concluídas</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">Linha do tempo</div><div class="card-sub">Eventos detectados nas últimas semanas</div></div><div class="sec-nav"><button class="snb active">Todos</button><button class="snb">Negativos</button><button class="snb">Positivos</button><button class="snb">Atenção</button></div></div>
+      <div class="tl">
+        <div class="tl-item"><div class="tl-dot neg">⚠</div><div class="tl-body"><div class="tl-meta"><span class="tl-cat">Atendimento</span><span class="badge neg">Crítico</span><span class="tl-time">Hoje · 15:17</span></div><div class="tl-title">Discussão entre funcionários na frente de clientes</div><div class="tl-desc">Cliente idosa relatou constrangimento em cena observada por avaliadora Ana M.</div><div class="tl-foot"><span class="chip">Padaria Real — Paulista</span><span class="chip">Avaliação #1042</span></div></div></div>
+        <div class="tl-item"><div class="tl-dot pos">★</div><div class="tl-body"><div class="tl-meta"><span class="tl-cat">Produto</span><span class="badge pos">Destaque</span><span class="tl-time">Hoje · 12:42</span></div><div class="tl-title">Pão de fermentação natural elogiado 5 vezes</div><div class="tl-desc">Avaliações de WhatsApp citaram qualidade do pão como "melhor da região".</div><div class="tl-foot"><span class="chip">Vila Nova</span><span class="chip">Trend ↑</span></div></div></div>
+        <div class="tl-item"><div class="tl-dot warn">⏱</div><div class="tl-body"><div class="tl-meta"><span class="tl-cat">Operação</span><span class="badge warn">Atenção</span><span class="tl-time">Ontem · 19:08</span></div><div class="tl-title">Tempo de espera no caixa &gt; 10 min</div><div class="tl-desc">Padrão recorrente entre 18h-20h em 3 das últimas 5 avaliações.</div><div class="tl-foot"><span class="chip">Trigo & Arte</span><span class="chip">3ª ocorrência</span></div></div></div>
+        <div class="tl-item"><div class="tl-dot pos">📈</div><div class="tl-body"><div class="tl-meta"><span class="tl-cat">Marco</span><span class="badge pos">Conquista</span><span class="tl-time">Ontem · 16:30</span></div><div class="tl-title">Score médio de Café Central ultrapassou 80%</div><div class="tl-desc">Pela primeira vez em 6 meses. Resultado de plano de melhoria de Q1.</div></div></div>
+        <div class="tl-item"><div class="tl-dot neg">🌡</div><div class="tl-body"><div class="tl-meta"><span class="tl-cat">Espaço</span><span class="badge neg">Crítico</span><span class="tl-time">2 dias · 14:15</span></div><div class="tl-title">Temperatura "quente demais" reportada 4 vezes</div><div class="tl-desc">Padaria Real — Paulista. Possível problema com ar-condicionado.</div></div></div>
+        <div class="tl-item"><div class="tl-dot warn">💬</div><div class="tl-body"><div class="tl-meta"><span class="tl-cat">Digital</span><span class="badge warn">Atenção</span><span class="tl-time">3 dias · 11:50</span></div><div class="tl-title">Tempo médio de resposta no WhatsApp subiu para 4h32</div><div class="tl-desc">Meta interna é &lt; 2h. Avaliadores notaram demora.</div></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">Por categoria</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:10px;">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Atendimento</span><strong>28</strong></div><div class="bar-track"><div class="bar-fill" style="width:80%;background:var(--red);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Espaço</span><strong>22</strong></div><div class="bar-track"><div class="bar-fill" style="width:62%;background:var(--gold);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Produto</span><strong>34</strong></div><div class="bar-track"><div class="bar-fill" style="width:95%;background:var(--green);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Pagamento</span><strong>14</strong></div><div class="bar-track"><div class="bar-fill" style="width:40%;background:var(--purple);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>Digital</span><strong>23</strong></div><div class="bar-track"><div class="bar-fill" style="width:65%;background:var(--blue);"></div></div></div>
+      </div>
+      <div class="card-hd"><div><div class="card-title">Sinais recorrentes</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-wrap:wrap;gap:6px;">
+        <span class="badge neg">Discussão pública (3x)</span>
+        <span class="badge warn">Espera no caixa (5x)</span>
+        <span class="badge pos">Pão elogiado (8x)</span>
+        <span class="badge warn">Ar-condicionado (4x)</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>get5 — App do Avaliador v3</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --gold: #CEA351; --gold-light: #FFF1BF; --gold-mid: #E8C97A;
+  --dark: #27202C; --mid: #42364A; --muted: #75687E;
+  --green: #7E9B36; --green-dark: #365A25; --green-soft: #F0FECF;
+  --red: #E66A63; --red-light: #FDD3D0; --red-dark: #b94040;
+  --blue: #3B82F6; --blue-light: #EFF6FF;
+  --border: #E5E5EA; --surface: #F8F7F9; --gray: #B5B0BA;
+}
+body { background: linear-gradient(135deg, #1a1521 0%, #2a1f30 100%); display: flex; align-items: flex-start; justify-content: center; min-height: 100vh; font-family: 'Rethink Sans', sans-serif; padding: 24px; gap: 32px; flex-wrap: wrap; }
+.phone { width: 390px; height: 844px; background: #fff; border-radius: 48px; box-shadow: 0 0 0 1px rgba(255,255,255,0.08), 0 0 0 10px #0d0b10, 0 0 0 12px #2a2330, 0 32px 80px rgba(0,0,0,0.7); overflow: hidden; position: relative; flex-shrink: 0; display: flex; flex-direction: column; }
+.notch { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 126px; height: 34px; background: #0d0b10; border-radius: 0 0 20px 20px; z-index: 100; }
+.status-bar { height: 48px; display: flex; align-items: flex-end; justify-content: space-between; padding: 0 28px 8px; flex-shrink: 0; background: #fff; }
+.status-bar.dark { background: var(--dark); color: #fff; }
+.status-time { font-family: 'Inter', sans-serif; font-weight: 600; font-size: 15px; }
+.screen { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #fff; }
+.s-hd { display: flex; align-items: center; gap: 10px; padding: 8px 18px 12px; background: #fff; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.back-btn { width: 36px; height: 36px; border-radius: 50%; background: var(--surface); display: flex; align-items: center; justify-content: center; cursor: pointer; flex-shrink: 0; border: none; }
+.s-hd-info { flex: 1; min-width: 0; }
+.s-hd-title { font-size: 15px; font-weight: 700; color: var(--dark); }
+.s-hd-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.s-step { font-size: 11px; font-weight: 700; color: var(--muted); padding: 4px 10px; border-radius: 99px; background: var(--surface); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.prog-wrap { padding: 10px 18px 0; background: #fff; flex-shrink: 0; }
+.prog-bar { height: 4px; background: var(--surface); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--gold); border-radius: 99px; transition: width .3s; }
+.s-body { flex: 1; overflow-y: auto; padding: 16px 18px 20px; -webkit-overflow-scrolling: touch; }
+.s-body::-webkit-scrollbar { display: none; }
+.s-bot { padding: 12px 18px 26px; background: #fff; border-top: 1px solid var(--border); flex-shrink: 0; display: flex; gap: 8px; }
+.s-bot .btn { flex: 1; }
+.btn { padding: 14px 18px; border-radius: 14px; border: none; font-family: 'Rethink Sans', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; transition: all .15s; }
+.btn-pri { background: var(--dark); color: #fff; }
+.btn-pri.gold { background: var(--gold); color: var(--dark); }
+.btn-pri.green { background: var(--green); color: #fff; }
+.btn-sec { background: var(--surface); color: var(--mid); }
+.sec-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.h1 { font-size: 22px; font-weight: 800; color: var(--dark); line-height: 1.25; margin-bottom: 6px; }
+.h2 { font-size: 17px; font-weight: 700; color: var(--dark); line-height: 1.3; }
+.body-text { font-size: 13px; color: var(--mid); line-height: 1.5; }
+.card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+.mission-card { background: linear-gradient(135deg, var(--gold) 0%, #b88838 100%); color: #fff; border-radius: 18px; padding: 18px; margin-bottom: 12px; position: relative; overflow: hidden; }
+.mission-card::after { content:''; position:absolute; right:-30px; bottom:-30px; width:120px; height:120px; border-radius:50%; background:rgba(255,255,255,0.08); }
+.mc-label { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.75; margin-bottom: 6px; position:relative; z-index:1; }
+.mc-co { font-size: 22px; font-weight: 800; line-height: 1.1; position:relative; z-index:1; }
+.mc-meta { display: flex; gap: 12px; margin-top: 10px; font-size: 11px; opacity: 0.85; position:relative; z-index:1; }
+
+.ch-grid { display: flex; flex-direction: column; gap: 10px; }
+.ch-card { display: flex; align-items: center; gap: 14px; padding: 16px; background: #fff; border: 2px solid var(--border); border-radius: 16px; cursor: pointer; transition: all .15s; }
+.ch-card.selected { border-color: var(--gold); background: var(--gold-light); }
+.ch-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.ch-name { font-size: 15px; font-weight: 700; color: var(--dark); }
+.ch-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.cl-row { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 12px; margin-bottom: 8px; }
+.cl-row.checked { background: var(--green-soft); border-color: var(--green); }
+.cl-check { width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.cl-row.checked .cl-check { background: var(--green); border-color: var(--green); }
+.cl-text { font-size: 13px; color: var(--dark); font-weight: 500; flex: 1; }
+
+/* RATE ITEM — bloco padrão de avaliação */
+.rate-item { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin-bottom: 10px; transition: all .2s; }
+.rate-item.skipped { background: #F4F2F5; border-color: #E0DDE3; opacity: 0.6; }
+.rate-item.skipped .ic, .rate-item.skipped .star, .rate-item.skipped .chip { filter: grayscale(1); }
+.rate-item.skipped .rate-label { color: var(--gray); }
+.rate-item.skipped .skipped-mark { display: inline-flex; }
+.rate-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 8px; }
+.rate-label { font-size: 13px; font-weight: 700; color: var(--dark); display: flex; align-items: center; gap: 7px; flex: 1; }
+.rate-label .ic { width: 26px; height: 26px; border-radius: 7px; background: var(--surface); display: inline-flex; align-items: center; justify-content: center; }
+.rate-skip { font-size: 10px; color: var(--muted); cursor: pointer; padding: 4px 8px; background: var(--surface); border-radius: 99px; font-weight: 600; border: none; font-family: inherit; flex-shrink: 0; }
+.rate-skip.active { background: var(--gray); color: #fff; }
+.skipped-mark { display: none; align-items: center; gap: 4px; font-size: 10px; color: var(--gray); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; padding: 2px 8px; background: rgba(181,176,186,0.12); border-radius: 99px; }
+.stars { display: flex; gap: 6px; align-items: center; }
+.star { cursor: pointer; line-height: 0; }
+.star svg { display: block; }
+.star-scale { display: flex; justify-content: space-between; margin-top: 5px; font-size: 9px; color: var(--muted); padding: 0 2px; }
+
+.chip-grid { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.chip { padding: 6px 11px; border-radius: 99px; background: var(--surface); border: 1px solid var(--border); font-size: 11px; font-weight: 600; color: var(--mid); cursor: pointer; transition: all .12s; }
+.chip.selected { background: var(--gold-light); border-color: var(--gold); color: var(--dark); }
+.chip.selected.neg { background: var(--red-light); border-color: var(--red); color: var(--red-dark); }
+.chip.selected.pos { background: var(--green-soft); border-color: var(--green); color: var(--green-dark); }
+.chip-add { background: transparent; border: 1px dashed var(--border); color: var(--muted); }
+
+/* Inline expand row for note + photo per item */
+.rate-actions { display: flex; gap: 6px; margin-top: 10px; }
+.rate-act { flex: 1; padding: 8px 10px; border-radius: 10px; border: 1px dashed var(--border); background: var(--surface); font-size: 11px; font-weight: 600; color: var(--muted); cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-family: inherit; }
+.rate-act.active { border-style: solid; border-color: var(--gold); color: var(--gold); background: var(--gold-light); }
+.rate-act-count { font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--gold); color: var(--dark); margin-left: 4px; }
+.rate-note { width: 100%; margin-top: 8px; min-height: 56px; border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-family: inherit; font-size: 12px; resize: none; color: var(--dark); }
+.rate-note:focus { outline: none; border-color: var(--gold); }
+.rate-photos { display: flex; gap: 6px; margin-top: 8px; }
+.rate-photo { width: 54px; height: 54px; border-radius: 8px; background: linear-gradient(135deg,#dcd6e0,#bfb6c5); display: flex; align-items: center; justify-content: center; font-size: 18px; }
+.rate-photo.add { background: var(--surface); border: 1px dashed var(--border); color: var(--muted); cursor: pointer; }
+
+/* Add custom item button */
+.add-item-btn { width: 100%; padding: 14px; border: 1.5px dashed var(--gold); border-radius: 14px; background: var(--gold-light); color: var(--dark); font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 6px; }
+.add-item-btn:hover { background: #fce6a8; }
+
+.j-stepper { display: flex; gap: 4px; margin-bottom: 14px; padding: 4px; background: var(--surface); border-radius: 99px; }
+.j-step { flex: 1; height: 6px; border-radius: 99px; background: var(--border); }
+.j-step.done { background: var(--green); }
+.j-step.active { background: var(--gold); }
+.stg-hd { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.stg-ic { width: 44px; height: 44px; border-radius: 12px; background: var(--gold-light); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 22px; }
+.stg-name { font-size: 17px; font-weight: 800; color: var(--dark); }
+.stg-of { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+.nps-grid { display: grid; grid-template-columns: repeat(11, 1fr); gap: 3px; margin-top: 12px; }
+.nps-cell { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; background: var(--surface); font-size: 11px; font-weight: 700; color: var(--muted); cursor: pointer; }
+.nps-cell.selected { background: var(--dark); color: #fff; }
+.nps-labels { display: flex; justify-content: space-between; margin-top: 6px; font-size: 10px; color: var(--muted); }
+
+.ta { width: 100%; min-height: 80px; border: 1px solid var(--border); border-radius: 12px; padding: 12px; font-family: inherit; font-size: 13px; resize: none; color: var(--dark); }
+.ta:focus { outline: none; border-color: var(--gold); }
+
+.rev-sec { margin-bottom: 16px; }
+.rev-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.rev-title { font-size: 13px; font-weight: 700; color: var(--dark); display: flex; align-items: center; gap: 6px; }
+.rev-status { font-size: 10px; font-weight: 700; padding: 3px 8px; border-radius: 99px; }
+.rev-status.complete { background: var(--green-soft); color: var(--green-dark); }
+.rev-status.partial { background: var(--gold-light); color: #7a5b1a; }
+.rev-card { background: var(--surface); border-radius: 12px; padding: 12px; }
+.rev-line { display: flex; justify-content: space-between; align-items: center; font-size: 12px; padding: 4px 0; color: var(--mid); }
+.rev-line + .rev-line { border-top: 1px dashed rgba(0,0,0,0.05); }
+
+.success-screen { display: flex; flex-direction: column; align-items: center; padding: 32px 28px; text-align: center; flex: 1; background: linear-gradient(180deg, var(--green-soft) 0%, #fff 60%); overflow-y: auto; }
+.success-screen::-webkit-scrollbar { display: none; }
+.success-circle { width: 88px; height: 88px; border-radius: 50%; background: var(--green); display: flex; align-items: center; justify-content: center; margin-bottom: 16px; box-shadow: 0 8px 24px rgba(126,155,54,0.4); }
+.success-card { background: #fff; border: 1px solid var(--border); border-radius: 16px; padding: 16px; width: 100%; margin-top: 18px; }
+.sc-row { display: flex; justify-content: space-between; padding: 8px 0; font-size: 13px; }
+.sc-row + .sc-row { border-top: 1px solid var(--border); }
+
+/* Welcome */
+.welcome { background: var(--dark); flex: 1; display: flex; flex-direction: column; padding: 22px 22px 28px; color: #fff; overflow-y: auto; }
+.welcome::-webkit-scrollbar { display: none; }
+.w-top { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+.w-logo { font-size: 32px; font-weight: 800; color: var(--gold); letter-spacing: -1px; }
+.w-av { width: 36px; height: 36px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--dark); }
+.w-greet { font-size: 12px; color: rgba(255,255,255,0.5); margin-bottom: 4px; }
+.w-name { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 14px; }
+
+.mission-row { display: flex; align-items: center; gap: 12px; padding: 12px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 14px; margin-bottom: 8px; cursor: pointer; transition: all .15s; }
+.mission-row.featured { background: linear-gradient(135deg, var(--gold) 0%, #b88838 100%); border-color: var(--gold); }
+.mission-row.featured .mr-name { color: #fff; }
+.mission-row.featured .mr-meta { color: rgba(255,255,255,0.85); }
+.mission-row.featured .mr-tag { background: rgba(255,255,255,0.18); color: #fff; }
+.mr-pin { width: 38px; height: 38px; border-radius: 10px; background: rgba(255,255,255,0.1); display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 16px; }
+.mr-info { flex: 1; min-width: 0; }
+.mr-name { font-size: 14px; font-weight: 700; color: #fff; }
+.mr-meta { font-size: 11px; color: rgba(255,255,255,0.55); margin-top: 2px; }
+.mr-tag { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,0.1); color: rgba(255,255,255,0.7); }
+
+.create-eval-card { background: rgba(206,163,81,0.08); border: 1.5px dashed rgba(206,163,81,0.4); border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-top: 14px; cursor: pointer; }
+.create-eval-card:hover { background: rgba(206,163,81,0.12); }
+.create-eval-ic { width: 38px; height: 38px; border-radius: 10px; background: rgba(206,163,81,0.18); display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+.create-eval-text { flex: 1; }
+.create-eval-name { font-size: 13px; font-weight: 700; color: var(--gold); }
+.create-eval-desc { font-size: 11px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+.legend-card { background: rgba(255,255,255,0.04); border-radius: 12px; padding: 12px; margin-top: 16px; }
+.legend-title { font-size: 10px; font-weight: 700; color: rgba(255,255,255,0.45); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px; }
+.legend-row { display: flex; align-items: center; gap: 8px; font-size: 11px; color: rgba(255,255,255,0.65); padding: 3px 0; }
+.legend-stars { display: flex; gap: 1px; }
+
+.tip-pill { background: var(--blue-light); border: 1px solid rgba(59,130,246,0.2); border-radius: 10px; padding: 10px 12px; font-size: 11px; color: #1a56db; line-height: 1.5; display: flex; gap: 8px; margin-bottom: 12px; }
+
+.phone-label { color: rgba(255,255,255,0.6); font-size: 11px; font-weight: 600; text-align: center; margin-top: 12px; text-transform: uppercase; letter-spacing: 0.1em; }
+.phone-wrap { display: flex; flex-direction: column; align-items: center; }
+</style>
+</head>
+<body>
+
+<!-- ============ TELA 1: BOAS-VINDAS (com múltiplas missões + criar nova + legenda) ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar dark"><span class="status-time">14:41</span></div>
+  <div class="welcome">
+    <div class="w-top">
+      <div class="w-logo">get5</div>
+      <div class="w-av">A</div>
+    </div>
+    <div class="w-greet">Boa tarde, Ana</div>
+    <div class="w-name">3 missões agendadas</div>
+
+    <div class="sec-label" style="color:rgba(255,255,255,0.4);margin-top:4px;">Próxima missão</div>
+    <div class="mission-row featured">
+      <div class="mr-pin" style="background:rgba(255,255,255,0.18);">📍</div>
+      <div class="mr-info">
+        <div class="mr-name">Padaria Real</div>
+        <div class="mr-meta">Hoje · 25 min · 0,8 km</div>
+      </div>
+      <span class="mr-tag">Iniciar</span>
+    </div>
+
+    <div class="sec-label" style="color:rgba(255,255,255,0.4);margin-top:14px;">Outras agendadas</div>
+    <div class="mission-row">
+      <div class="mr-pin">📍</div>
+      <div class="mr-info">
+        <div class="mr-name">Trigo & Arte</div>
+        <div class="mr-meta">Amanhã · 10:00</div>
+      </div>
+      <span class="mr-tag">Agendada</span>
+    </div>
+    <div class="mission-row">
+      <div class="mr-pin">💬</div>
+      <div class="mr-info">
+        <div class="mr-name">Café Central — Digital</div>
+        <div class="mr-meta">Quarta · até 18:00</div>
+      </div>
+      <span class="mr-tag">Agendada</span>
+    </div>
+
+    <div class="create-eval-card">
+      <div class="create-eval-ic">+</div>
+      <div class="create-eval-text">
+        <div class="create-eval-name">Criar avaliação avulsa</div>
+        <div class="create-eval-desc">Avalie um lugar sem agendamento prévio</div>
+      </div>
+    </div>
+
+    <div class="legend-card">
+      <div class="legend-title">⭐ Como funciona a avaliação</div>
+      <div class="legend-row"><div class="legend-stars">★</div><span>1 estrela — Péssimo</span></div>
+      <div class="legend-row"><div class="legend-stars">★★</div><span>2 estrelas — Ruim</span></div>
+      <div class="legend-row"><div class="legend-stars">★★★</div><span>3 estrelas — Regular</span></div>
+      <div class="legend-row"><div class="legend-stars">★★★★</div><span>4 estrelas — Bom</span></div>
+      <div class="legend-row"><div class="legend-stars">★★★★★</div><span>5 estrelas — Excelente</span></div>
+    </div>
+
+    <button class="btn btn-pri gold" style="width:100%;margin-top:18px;">Iniciar Padaria Real →</button>
+  </div>
+</div>
+<div class="phone-label">1 — Boas-vindas</div>
+</div>
+
+<!-- ============ TELA 2: BRIEFING ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">14:41</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Briefing</div><div class="s-hd-sub">Padaria Real</div></div><span class="s-step">1/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:8%"></div></div></div>
+    <div class="s-body">
+      <div class="mission-card">
+        <div class="mc-label">Missão de hoje</div>
+        <div class="mc-co">Padaria Real</div>
+        <div style="font-size:12px;opacity:0.85;margin-top:4px;position:relative;z-index:1;">Av. Paulista, 1234 — Bela Vista, SP</div>
+        <div class="mc-meta"><div>⏱ 25 min</div><div>📍 0,8 km</div></div>
+      </div>
+      <div class="sec-label">📋 Instruções importantes</div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="card" style="padding:10px 12px;font-size:12px;color:var(--mid);">✓ Aja como cliente comum, não se identifique</div>
+        <div class="card" style="padding:10px 12px;font-size:12px;color:var(--mid);">✓ Faça uma compra real (mín. R$ 15)</div>
+        <div class="card" style="padding:10px 12px;font-size:12px;color:var(--mid);">✓ Tire fotos discretamente para evidências</div>
+        <div class="card" style="padding:10px 12px;font-size:12px;color:var(--mid);">✓ Peça ajuda à equipe sobre algum produto</div>
+      </div>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Entendi, vamos começar →</button></div>
+  </div>
+</div>
+<div class="phone-label">2 — Briefing</div>
+</div>
+
+<!-- ============ TELA 3: CANAL ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">14:42</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Tipo de avaliação</div><div class="s-hd-sub">Como você vai avaliar?</div></div><span class="s-step">2/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:16%"></div></div></div>
+    <div class="s-body">
+      <div class="ch-grid">
+        <div class="ch-card selected">
+          <div class="ch-icon" style="background:var(--green-soft);"><svg width="24" height="24" viewBox="0 0 24 24" fill="var(--green)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg></div>
+          <div style="flex:1;"><div class="ch-name">Presencial</div><div class="ch-desc">Vou ao local — 6 etapas de jornada</div></div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--green)"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        </div>
+        <div class="ch-card">
+          <div class="ch-icon" style="background:var(--blue-light);"><svg width="24" height="24" viewBox="0 0 24 24" fill="var(--blue)"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg></div>
+          <div style="flex:1;"><div class="ch-name">Digital</div><div class="ch-desc">WhatsApp, Instagram, Facebook ou Telefone</div></div>
+        </div>
+      </div>
+      <div class="sec-label" style="margin-top:18px;">Etapas que você vai passar</div>
+      <div class="chip-grid">
+        <span class="chip selected">1. Chegada</span><span class="chip selected">2. Espera</span><span class="chip selected">3. Atendimento</span><span class="chip selected">4. Consumo</span><span class="chip selected">5. Pagamento</span><span class="chip selected">6. Saída</span>
+      </div>
+      <div class="tip-pill" style="margin-top:14px;"><span>💡</span><span>Você vai avaliar <strong>condições do espaço, equipe e a jornada completa</strong>. Em cada item pode adicionar fotos e comentários.</span></div>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Avançar →</button></div>
+  </div>
+</div>
+<div class="phone-label">3 — Canal</div>
+</div>
+
+<!-- ============ TELA 4: CHECK-IN ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">14:45</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Check-in</div><div class="s-hd-sub">Confirme antes de começar</div></div><span class="s-step">3/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:25%"></div></div></div>
+    <div class="s-body">
+      <div class="h2" style="margin-bottom:14px;">Você chegou ao local?</div>
+      <div class="card" style="padding:14px;background:var(--green-soft);border-color:var(--green);margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:10px;"><svg width="18" height="18" viewBox="0 0 24 24" fill="var(--green-dark)"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7z"/></svg><div><div style="font-size:13px;font-weight:700;color:var(--green-dark);">Localização confirmada</div><div style="font-size:11px;color:var(--green-dark);opacity:0.8;">Av. Paulista, 1234 · 5m de distância</div></div></div>
+      </div>
+      <div class="sec-label">Antes de iniciar</div>
+      <div class="cl-row checked"><div class="cl-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span class="cl-text">Bateria do celular ≥ 50%</span></div>
+      <div class="cl-row checked"><div class="cl-check"><svg width="14" height="14" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span class="cl-text">Estou disponível por 25 min</span></div>
+      <div class="cl-row"><div class="cl-check"></div><span class="cl-text">Conheço o briefing acima</span></div>
+      <div class="cl-row"><div class="cl-check"></div><span class="cl-text">Tenho ao menos R$ 15 para a compra</span></div>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri green">Estou pronto, iniciar →</button></div>
+  </div>
+</div>
+<div class="phone-label">4 — Check-in</div>
+</div>
+
+<!-- ============ TELA 5: CONDIÇÕES — com itens completos (estrelas + chips + nota + foto) ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">14:48</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Condições do espaço</div><div class="s-hd-sub">Toque nas estrelas · adicione foto e nota</div></div><span class="s-step">4/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:33%"></div></div></div>
+    <div class="s-body">
+      <div class="tip-pill"><span>💡</span><span><strong>1 estrela = péssimo · 5 estrelas = excelente.</strong> Pule itens que não viu — eles ficam cinza.</span></div>
+
+      <!-- Item completo: limpeza -->
+      <div class="rate-item">
+        <div class="rate-top"><div class="rate-label"><span class="ic">🧹</span>Limpeza geral</div><span class="skipped-mark">pulado</span><button class="rate-skip">Pular</button></div>
+        <div class="stars">
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+        </div>
+        <div class="chip-grid"><span class="chip selected pos">Piso limpo</span><span class="chip">Vitrine limpa</span><span class="chip">Cheiro bom</span></div>
+        <div class="rate-actions">
+          <button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button>
+          <button class="rate-act active">📸 Foto<span class="rate-act-count">2</span></button>
+        </div>
+        <textarea class="rate-note">Piso limpo na entrada, mas perto do balcão alguns guardanapos no chão.</textarea>
+        <div class="rate-photos">
+          <div class="rate-photo">🥖</div>
+          <div class="rate-photo">🍞</div>
+          <div class="rate-photo add">+</div>
+        </div>
+      </div>
+
+      <!-- Item simples: organização -->
+      <div class="rate-item">
+        <div class="rate-top"><div class="rate-label"><span class="ic">📦</span>Organização</div><span class="skipped-mark">pulado</span><button class="rate-skip">Pular</button></div>
+        <div class="stars">
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+        </div>
+        <div class="rate-actions">
+          <button class="rate-act">📝 Nota</button>
+          <button class="rate-act">📸 Foto</button>
+        </div>
+      </div>
+
+      <!-- Item com problema -->
+      <div class="rate-item">
+        <div class="rate-top"><div class="rate-label"><span class="ic">🌡</span>Temperatura</div><span class="skipped-mark">pulado</span><button class="rate-skip">Pular</button></div>
+        <div class="stars">
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+        </div>
+        <div class="chip-grid"><span class="chip selected neg">Quente demais</span><span class="chip">Frio</span><span class="chip">Ar parado</span></div>
+        <div class="rate-actions">
+          <button class="rate-act">📝 Nota</button>
+          <button class="rate-act">📸 Foto</button>
+        </div>
+      </div>
+
+      <!-- Item PULADO (cinza) -->
+      <div class="rate-item skipped">
+        <div class="rate-top"><div class="rate-label"><span class="ic">🚻</span>Banheiro</div><span class="skipped-mark">pulado</span><button class="rate-skip active">Pular</button></div>
+        <div class="stars">
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+          <span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span>
+        </div>
+      </div>
+
+      <!-- Outros itens compactos -->
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🔉</span>Som ambiente</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🅿️</span>Estacionamento</div><button class="rate-skip">N/A</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <button class="add-item-btn">+ Adicionar outro item</button>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Avançar →</button></div>
+  </div>
+</div>
+<div class="phone-label">5 — Condições</div>
+</div>
+
+<!-- ============ TELA 6: EQUIPE — mesmo padrão ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">14:51</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Equipe & Atendimento</div><div class="s-hd-sub">Estrelas · chips · nota · foto</div></div><span class="s-step">5/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:42%"></div></div></div>
+    <div class="s-body">
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">👋</span>Abordagem inicial</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="chip-grid"><span class="chip selected neg">Sem cumprimento</span><span class="chip">Cordial</span></div><div class="rate-actions"><button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button><button class="rate-act">📸 Foto</button></div><textarea class="rate-note">Funcionário não cumprimentou ao chegar.</textarea></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🤝</span>Cordialidade</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">😐</span>Comportamento</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="chip-grid"><span class="chip selected neg">Discussões em público</span></div><div class="rate-actions"><button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button><button class="rate-act active">📸 Foto<span class="rate-act-count">1</span></button></div><textarea class="rate-note">Discussão entre 2 funcionários na frente de clientes.</textarea><div class="rate-photos"><div class="rate-photo">👥</div><div class="rate-photo add">+</div></div></div>
+
+      <div class="rate-item skipped"><div class="rate-top"><div class="rate-label"><span class="ic">👕</span>Uniforme</div><span class="skipped-mark">pulado</span><button class="rate-skip active">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">📚</span>Domínio do produto</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🛠</span>Resolução de problemas</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <button class="add-item-btn">+ Adicionar outro item</button>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Avançar →</button></div>
+  </div>
+</div>
+<div class="phone-label">6 — Equipe</div>
+</div>
+
+<!-- ============ TELA 7: ETAPA — CHEGADA (mesmo padrão dos itens) ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">14:55</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Jornada · Etapa 1/6</div><div class="s-hd-sub">Chegada</div></div><span class="s-step">6/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:50%"></div></div></div>
+    <div class="s-body">
+      <div class="j-stepper"><div class="j-step active"></div><div class="j-step"></div><div class="j-step"></div><div class="j-step"></div><div class="j-step"></div><div class="j-step"></div></div>
+      <div class="stg-hd"><div class="stg-ic">🚪</div><div><div class="stg-name">Chegada</div><div class="stg-of">Avalie cada aspecto da chegada</div></div></div>
+      <div style="height:14px;"></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🚶</span>Facilidade de acesso</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button><button class="rate-act">📸 Foto</button></div><textarea class="rate-note">Bem sinalizado, fácil chegar.</textarea></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">👁</span>Fachada visível</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button><button class="rate-act active">📸 Foto<span class="rate-act-count">1</span></button></div><div class="rate-photos"><div class="rate-photo">🏪</div><div class="rate-photo add">+</div></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🪧</span>Sinalização</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item skipped"><div class="rate-top"><div class="rate-label"><span class="ic">♿</span>Acessibilidade PCD</div><span class="skipped-mark">pulado</span><button class="rate-skip active">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div></div>
+
+      <button class="add-item-btn">+ Adicionar outro item</button>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Etapa 2: Espera →</button></div>
+  </div>
+</div>
+<div class="phone-label">7 — Etapa Chegada</div>
+</div>
+
+<!-- ============ TELA 8: ATENDIMENTO ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">15:02</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Jornada · Etapa 3/6</div><div class="s-hd-sub">Atendimento</div></div><span class="s-step">8/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:67%"></div></div></div>
+    <div class="s-body">
+      <div class="j-stepper"><div class="j-step done"></div><div class="j-step done"></div><div class="j-step active"></div><div class="j-step"></div><div class="j-step"></div><div class="j-step"></div></div>
+      <div class="stg-hd"><div class="stg-ic" style="background:var(--red-light);">👥</div><div><div class="stg-name">Atendimento</div><div class="stg-of">Interação com a equipe</div></div></div>
+      <div style="height:14px;"></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">⏱</span>Tempo até ser atendido</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🤝</span>Cordialidade do atendente</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="chip-grid"><span class="chip selected neg">Sem cordialidade</span><span class="chip selected neg">Resposta seca</span></div><div class="rate-actions"><button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button><button class="rate-act">📸 Foto</button></div><textarea class="rate-note">Funcionários discutiam sobre a escala de plantão na frente dos clientes.</textarea></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🧠</span>Domínio do produto</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🛠</span>Resolução</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <button class="add-item-btn">+ Adicionar outro item</button>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Etapa 4: Consumo →</button></div>
+  </div>
+</div>
+<div class="phone-label">8 — Atendimento</div>
+</div>
+
+<!-- ============ TELA 9: PAGAMENTO ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">15:08</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Jornada · Etapa 5/6</div><div class="s-hd-sub">Pagamento</div></div><span class="s-step">10/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:83%"></div></div></div>
+    <div class="s-body">
+      <div class="j-stepper"><div class="j-step done"></div><div class="j-step done"></div><div class="j-step done"></div><div class="j-step done"></div><div class="j-step active"></div><div class="j-step"></div></div>
+      <div class="stg-hd"><div class="stg-ic">💳</div><div><div class="stg-name">Pagamento</div><div class="stg-of">Caixa, fila e processo</div></div></div>
+      <div style="height:14px;"></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">⏱</span>Tempo na fila</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="chip-grid"><span class="chip">< 2min</span><span class="chip selected pos">2-5 min</span><span class="chip">5-10 min</span><span class="chip">> 10 min</span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">⚙️</span>Processo no caixa</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--border)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="chip-grid"><span class="chip selected neg">Pesagem confusa</span><span class="chip">Sem fila ordenada</span></div><div class="rate-actions"><button class="rate-act active">📝 Nota<span class="rate-act-count">1</span></button><button class="rate-act">📸 Foto</button></div><textarea class="rate-note">Processo de pesagem sem orientação clara, gerou confusão.</textarea></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">💵</span>Formas de pagamento</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="chip-grid"><span class="chip selected pos">Pix</span><span class="chip selected pos">Crédito</span><span class="chip selected pos">Débito</span><span class="chip selected pos">Dinheiro</span><span class="chip">Vale</span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <div class="rate-item"><div class="rate-top"><div class="rate-label"><span class="ic">🛒</span>Variedade de produtos</div><button class="rate-skip">Pular</button></div><div class="stars"><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span><span class="star"><svg width="22" height="22" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></span></div><div class="rate-actions"><button class="rate-act">📝 Nota</button><button class="rate-act">📸 Foto</button></div></div>
+
+      <button class="add-item-btn">+ Adicionar outro item</button>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Etapa 6: Saída →</button></div>
+  </div>
+</div>
+<div class="phone-label">9 — Pagamento</div>
+</div>
+
+<!-- ============ TELA 10: IMPRESSÃO GERAL (sem áudio) ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">15:14</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Impressão geral</div><div class="s-hd-sub">Última pergunta antes da revisão</div></div><span class="s-step">11/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:92%"></div></div></div>
+    <div class="s-body">
+      <div class="h2" style="margin-bottom:6px;">De 0 a 10, qual a chance de você indicar a Padaria Real para um amigo?</div>
+      <div class="body-text" style="margin-bottom:6px;">Considere a experiência completa.</div>
+      <div class="nps-grid">
+        <div class="nps-cell">0</div><div class="nps-cell">1</div><div class="nps-cell">2</div><div class="nps-cell">3</div><div class="nps-cell">4</div><div class="nps-cell">5</div><div class="nps-cell">6</div><div class="nps-cell selected">7</div><div class="nps-cell">8</div><div class="nps-cell">9</div><div class="nps-cell">10</div>
+      </div>
+      <div class="nps-labels"><span>Nunca indicaria</span><span>Indicaria com certeza</span></div>
+
+      <div class="sec-label" style="margin-top:18px;">Conte mais (opcional)</div>
+      <textarea class="ta" placeholder="O que mais marcou? O que poderia ser melhor?">Bons produtos e ambiente agradável, mas o atendimento foi inconsistente — alguns funcionários discutiam em público.</textarea>
+
+      <div class="sec-label" style="margin-top:14px;">Foto da experiência (opcional)</div>
+      <div class="rate-photos" style="margin-top:0;">
+        <div class="rate-photo">🥖</div>
+        <div class="rate-photo">🛒</div>
+        <div class="rate-photo add">+</div>
+      </div>
+    </div>
+    <div class="s-bot"><button class="btn btn-pri">Revisar avaliação →</button></div>
+  </div>
+</div>
+<div class="phone-label">10 — Impressão geral</div>
+</div>
+
+<!-- ============ TELA 11: REVISÃO (sem mensagem de pagamento) ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">15:16</span></div>
+  <div class="screen">
+    <div class="s-hd"><button class="back-btn"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--mid)"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z"/></svg></button><div class="s-hd-info"><div class="s-hd-title">Revisão final</div><div class="s-hd-sub">Confira tudo antes de enviar</div></div><span class="s-step">12/12</span></div>
+    <div class="prog-wrap"><div class="prog-bar"><div class="prog-fill" style="width:100%"></div></div></div>
+    <div class="s-body">
+      <div class="card" style="background:var(--green-soft);border-color:var(--green);margin-bottom:14px;display:flex;align-items:center;gap:10px;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="var(--green-dark)"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg>
+        <div style="flex:1;"><div style="font-size:13px;font-weight:700;color:var(--green-dark);">Avaliação completa</div><div style="font-size:11px;color:var(--green-dark);opacity:0.85;">28 itens · 6 fotos · 4 notas escritas</div></div>
+      </div>
+
+      <div class="rev-sec"><div class="rev-head"><div class="rev-title">🏠 Condições do espaço</div><span class="rev-status complete">5/6 ✓</span></div>
+        <div class="rev-card"><div class="rev-line"><span>Limpeza</span><strong>★★★★☆</strong></div><div class="rev-line"><span>Organização</span><strong>★★★★★</strong></div><div class="rev-line"><span>Temperatura</span><strong>★★★☆☆</strong></div><div class="rev-line"><span>Som</span><strong>★★★★☆</strong></div><div class="rev-line" style="color:var(--gray);"><span>Banheiro</span><em style="font-size:11px;">pulado</em></div></div>
+      </div>
+
+      <div class="rev-sec"><div class="rev-head"><div class="rev-title">👥 Equipe & Atendimento</div><span class="rev-status partial">5/6 ✓</span></div>
+        <div class="rev-card"><div class="rev-line"><span>Abordagem</span><strong>★★☆☆☆</strong></div><div class="rev-line"><span>Cordialidade</span><strong>★★★☆☆</strong></div><div class="rev-line"><span>Comportamento</span><strong>★★☆☆☆</strong></div><div class="rev-line" style="color:var(--gray);"><span>Uniforme</span><em style="font-size:11px;">pulado</em></div><div class="rev-line"><span>Domínio</span><strong>★★★★☆</strong></div></div>
+      </div>
+
+      <div class="rev-sec"><div class="rev-head"><div class="rev-title">🛤 Jornada</div><span class="rev-status complete">6/6 ✓</span></div>
+        <div class="rev-card"><div class="rev-line"><span>1. Chegada</span><strong>★★★★☆</strong></div><div class="rev-line"><span>2. Espera</span><strong>★★★☆☆</strong></div><div class="rev-line"><span>3. Atendimento</span><strong style="color:var(--red-dark);">★★☆☆☆</strong></div><div class="rev-line"><span>4. Consumo</span><strong>★★★★★</strong></div><div class="rev-line"><span>5. Pagamento</span><strong>★★★☆☆</strong></div><div class="rev-line"><span>6. Saída</span><strong>★★★★☆</strong></div></div>
+      </div>
+
+      <div class="rev-sec"><div class="rev-head"><div class="rev-title">📊 Impressão geral</div><span class="rev-status complete">✓</span></div>
+        <div class="rev-card"><div class="rev-line"><span>NPS</span><strong>7/10</strong></div><div class="rev-line"><span>Comentário</span><strong style="font-size:11px;color:var(--muted);">132 caracteres</strong></div></div>
+      </div>
+
+      <div class="card" style="background:var(--gold-light);border-color:var(--gold-mid);margin-top:6px;">
+        <div style="font-size:11px;font-weight:700;color:#7a5b1a;text-transform:uppercase;letter-spacing:0.08em;margin-bottom:6px;">⚡ Resumo</div>
+        <div style="display:flex;justify-content:space-between;align-items:center;"><span style="font-size:13px;color:#7a5b1a;">Score final estimado</span><strong style="font-size:22px;color:var(--dark);">73%</strong></div>
+      </div>
+    </div>
+    <div class="s-bot"><button class="btn btn-sec">Salvar rascunho</button><button class="btn btn-pri green">Enviar avaliação</button></div>
+  </div>
+</div>
+<div class="phone-label">11 — Revisão</div>
+</div>
+
+<!-- ============ TELA 12: SUCESSO ============ -->
+<div class="phone-wrap">
+<div class="phone">
+  <div class="notch"></div>
+  <div class="status-bar"><span class="status-time" style="color:var(--dark);">15:17</span></div>
+  <div class="success-screen">
+    <div class="success-circle"><svg width="44" height="44" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div>
+    <div class="h1" style="color:var(--green-dark);">Enviado!</div>
+    <div class="body-text" style="margin-top:6px;color:var(--mid);">Sua avaliação foi registrada com sucesso.</div>
+
+    <div class="success-card">
+      <div class="sc-row"><span style="color:var(--muted);">Empresa</span><strong>Padaria Real</strong></div>
+      <div class="sc-row"><span style="color:var(--muted);">Tempo total</span><strong>32 min</strong></div>
+      <div class="sc-row"><span style="color:var(--muted);">Itens avaliados</span><strong>28 itens</strong></div>
+      <div class="sc-row"><span style="color:var(--muted);">Mídias</span><strong>6 fotos</strong></div>
+      <div class="sc-row"><span style="color:var(--muted);">Score gerado</span><strong style="color:var(--green-dark);">73%</strong></div>
+    </div>
+
+    <div style="display:flex;gap:8px;width:100%;margin-top:18px;">
+      <button class="btn btn-sec" style="flex:1;">Ver histórico</button>
+      <button class="btn btn-pri gold" style="flex:1;">Próxima missão →</button>
+    </div>
+  </div>
+</div>
+<div class="phone-label">12 — Sucesso</div>
+</div>
+
+</body>
+</html>

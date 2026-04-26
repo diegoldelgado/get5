@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Presencial</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.j-step-row { display:grid; grid-template-columns:repeat(6,1fr); gap:0; padding:18px; }
+.j-step { padding:14px 12px; text-align:center; border-right:1px solid var(--border); position:relative; }
+.j-step:last-child { border-right:none; }
+.j-step-name { font-size:11px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; margin-bottom:6px; }
+.j-step-icon { font-size:22px; margin-bottom:6px; }
+.j-step-score { font-size:24px; font-weight:800; }
+.j-step.g .j-step-score { color:var(--green-dark); }
+.j-step.m .j-step-score { color:#7a5b1a; }
+.j-step.b .j-step-score { color:var(--red-dark); }
+.j-step-bar { height:4px; background:var(--surface); border-radius:99px; margin-top:8px; overflow:hidden; }
+.j-step-fill { height:100%; border-radius:99px; }
+.loja-row { display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--border); }
+.loja-row:last-child { border-bottom:none; }
+.loja-name { font-size:13px; font-weight:700; }
+.loja-addr { font-size:11px; color:var(--muted); margin-top:2px; }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('presencial'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Canal · Presencial</div><div class="page-sub">Avaliações realizadas no local com a jornada de 6 etapas</div></div>
+    <div class="toolbar"><button class="btn-sm">Loja: Todas ▾</button><button class="btn-sm">Período ▾</button></div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-green"><div class="kpi-label">Avaliações no mês</div><div class="kpi-val">98</div><div class="kpi-delta up">↑ 12%</div></div>
+    <div class="kpi c-gold"><div class="kpi-label">Score médio</div><div class="kpi-val">71<span class="kpi-unit">%</span></div><div class="kpi-delta up">↑ 3 pts</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Tempo médio</div><div class="kpi-val">28<span class="kpi-unit">min</span></div><div class="kpi-sub">Por avaliação</div></div>
+    <div class="kpi c-purple"><div class="kpi-label">Taxa de conclusão</div><div class="kpi-val">94<span class="kpi-unit">%</span></div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">🛤 Jornada — média das 6 etapas</div><div class="card-sub">Score médio por etapa (último mês)</div></div></div>
+    <div class="j-step-row">
+      <div class="j-step g"><div class="j-step-name">1 · Chegada</div><div class="j-step-icon">🚪</div><div class="j-step-score">82%</div><div class="j-step-bar"><div class="j-step-fill" style="width:82%;background:var(--green);"></div></div></div>
+      <div class="j-step m"><div class="j-step-name">2 · Espera</div><div class="j-step-icon">⏱</div><div class="j-step-score">68%</div><div class="j-step-bar"><div class="j-step-fill" style="width:68%;background:var(--gold);"></div></div></div>
+      <div class="j-step b"><div class="j-step-name">3 · Atendimento</div><div class="j-step-icon">👥</div><div class="j-step-score">54%</div><div class="j-step-bar"><div class="j-step-fill" style="width:54%;background:var(--red);"></div></div></div>
+      <div class="j-step g"><div class="j-step-name">4 · Consumo</div><div class="j-step-icon">🥖</div><div class="j-step-score">88%</div><div class="j-step-bar"><div class="j-step-fill" style="width:88%;background:var(--green);"></div></div></div>
+      <div class="j-step m"><div class="j-step-name">5 · Pagamento</div><div class="j-step-icon">💳</div><div class="j-step-score">72%</div><div class="j-step-bar"><div class="j-step-fill" style="width:72%;background:var(--gold);"></div></div></div>
+      <div class="j-step g"><div class="j-step-name">6 · Saída</div><div class="j-step-icon">👋</div><div class="j-step-score">79%</div><div class="j-step-bar"><div class="j-step-fill" style="width:79%;background:var(--green);"></div></div></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">🏢 Performance por loja</div></div></div>
+      <div class="loja-row"><div class="avc" style="background:var(--gold);">PR</div><div style="flex:1;"><div class="loja-name">Padaria Real — Paulista</div><div class="loja-addr">Av. Paulista, 1234</div></div><div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:var(--green-dark);">76%</div><div class="badge pos">↑ 4</div></div></div>
+      <div class="loja-row"><div class="avc" style="background:var(--purple);">VN</div><div style="flex:1;"><div class="loja-name">Padaria Real — Vila Nova</div><div class="loja-addr">R. Itapeva, 88</div></div><div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:#7a5b1a;">68%</div><div class="badge warn">→ 0</div></div></div>
+      <div class="loja-row"><div class="avc" style="background:var(--green);">TA</div><div style="flex:1;"><div class="loja-name">Trigo & Arte</div><div class="loja-addr">R. Augusta, 5021</div></div><div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:var(--red-dark);">58%</div><div class="badge neg">↓ 6</div></div></div>
+      <div class="loja-row"><div class="avc" style="background:var(--red);">CC</div><div style="flex:1;"><div class="loja-name">Café Central</div><div class="loja-addr">Largo do Café, 12</div></div><div style="text-align:right;"><div style="font-size:18px;font-weight:800;color:var(--green-dark);">81%</div><div class="badge pos">↑ 7</div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">⚠ Itens com mais reclamações</div><div class="card-sub">Últimos 30 dias</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:12px;">
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>👥 Atendimento — cordialidade</span><strong>22 menções</strong></div><div class="bar-track"><div class="bar-fill" style="width:88%;background:var(--red);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>⏱ Tempo na fila do caixa</span><strong>18 menções</strong></div><div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--gold);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>🌡 Temperatura do ambiente</span><strong>14 menções</strong></div><div class="bar-track"><div class="bar-fill" style="width:56%;background:var(--gold);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>🧹 Limpeza do banheiro</span><strong>9 menções</strong></div><div class="bar-track"><div class="bar-fill" style="width:36%;background:var(--purple);"></div></div></div>
+        <div><div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;"><span>🅿️ Estacionamento limitado</span><strong>7 menções</strong></div><div class="bar-track"><div class="bar-fill" style="width:28%;background:var(--blue);"></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

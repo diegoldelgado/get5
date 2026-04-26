@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>get5 — Entrar</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #CEA351; --gold-light: #FFF1BF;
+    --dark: #27202C; --mid: #42364A; --muted: #75687E;
+    --green: #7E9B36; --green-dark: #365A25; --green-soft: #F0FECF;
+    --red: #E66A63; --border: #E5E5EA; --surface: #F8F7F9;
+  }
+  body { font-family: 'Rethink Sans', sans-serif; background: var(--dark); min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; }
+
+  .left { background: var(--dark); display: flex; flex-direction: column; padding: 48px; position: relative; overflow: hidden; }
+  .left::before { content: ''; position: absolute; top: -120px; right: -120px; width: 400px; height: 400px; border-radius: 50%; background: radial-gradient(circle, rgba(206,163,81,0.12) 0%, transparent 70%); pointer-events: none; }
+  .left-logo { font-size: 48px; font-weight: 800; color: var(--gold); letter-spacing: -2px; margin-bottom: 8px; }
+  .left-tagline { font-size: 14px; color: rgba(255,255,255,0.35); margin-bottom: 64px; }
+  .left-headline { font-size: 38px; font-weight: 800; color: #fff; line-height: 1.2; margin-bottom: 20px; }
+  .left-headline span { color: var(--gold); }
+  .left-desc { font-size: 15px; color: rgba(255,255,255,0.45); line-height: 1.6; max-width: 380px; }
+  .features { margin-top: 48px; display: flex; flex-direction: column; gap: 16px; }
+  .feature-row { display: flex; align-items: flex-start; gap: 14px; }
+  .feature-icon { width: 36px; height: 36px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .feature-title { font-size: 14px; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .feature-desc { font-size: 12px; color: rgba(255,255,255,0.35); margin-top: 2px; line-height: 1.4; }
+
+  .right { background: var(--surface); display: flex; align-items: center; justify-content: center; padding: 48px; }
+  .form-card { background: #fff; border-radius: 24px; border: 1px solid var(--border); padding: 40px; width: 100%; max-width: 420px; box-shadow: 0 4px 32px rgba(0,0,0,0.06); }
+  .form-title { font-size: 26px; font-weight: 800; color: var(--dark); margin-bottom: 6px; }
+  .form-sub { font-size: 14px; color: var(--muted); margin-bottom: 32px; }
+
+  .role-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 28px; background: var(--surface); padding: 6px; border-radius: 14px; }
+  .role-tab { padding: 12px; border-radius: 10px; border: none; background: none; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; font-family: 'Rethink Sans', sans-serif; transition: all 0.2s; }
+  .role-tab.active { background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .role-tab-icon { font-size: 22px; }
+  .role-tab-name { font-size: 13px; font-weight: 600; color: var(--mid); }
+  .role-tab.active .role-tab-name { color: var(--dark); }
+  .role-tab-desc { font-size: 11px; color: var(--muted); }
+
+  .field-group { margin-bottom: 16px; }
+  .field-label { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; color: var(--mid); display: block; margin-bottom: 6px; }
+  .field-input { width: 100%; height: 48px; border: 1.5px solid var(--border); border-radius: 12px; padding: 0 14px; font-family: 'Inter', sans-serif; font-size: 15px; color: var(--dark); outline: none; transition: border-color 0.15s; background: #fff; }
+  .field-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(206,163,81,0.12); }
+  .field-input::placeholder { color: #C5BCC9; }
+
+  .field-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+  .checkbox-label { display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: 13px; color: var(--mid); }
+  .checkbox-input { width: 16px; height: 16px; accent-color: var(--gold); }
+  .forgot-link { font-size: 13px; color: var(--gold); text-decoration: none; font-weight: 500; }
+
+  .btn-login { width: 100%; height: 52px; border-radius: 14px; background: var(--gold); color: var(--dark); font-family: 'Rethink Sans', sans-serif; font-size: 16px; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: opacity 0.15s; margin-bottom: 12px; }
+  .btn-login.green { background: var(--green); color: #fff; }
+  .btn-login.loading { opacity: 0.7; pointer-events: none; }
+  .spinner { width: 18px; height: 18px; border: 2px solid rgba(0,0,0,0.15); border-top-color: var(--dark); border-radius: 50%; animation: spin 0.7s linear infinite; display: none; }
+  .btn-login.loading .spinner { display: block; }
+  .btn-login.loading .btn-text { display: none; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .divider { display: flex; align-items: center; gap: 12px; margin: 20px 0; font-size: 12px; color: var(--muted); }
+  .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .demo-pill { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--border); cursor: pointer; transition: all 0.15s; margin-bottom: 8px; }
+  .demo-pill:hover { border-color: var(--gold); background: var(--gold-light); }
+  .demo-avatar { width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  .demo-name { font-size: 13px; font-weight: 600; color: var(--dark); }
+  .demo-email { font-size: 11px; color: var(--muted); }
+  .demo-role { font-size: 11px; color: var(--muted); margin-left: auto; }
+
+  #tweaks-panel { display: none; position: fixed; bottom: 24px; right: 24px; width: 220px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); z-index: 9999; padding: 16px; font-family: 'Rethink Sans', sans-serif; }
+  #tweaks-panel h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .tweak-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .tweak-label { font-size: 12px; color: var(--muted); }
+  .tweak-select { font-family: 'Rethink Sans', sans-serif; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; cursor: pointer; }
+</style>
+</head>
+<body>
+
+<div class="left">
+  <div>
+    <div class="left-logo">get5</div>
+    <div class="left-tagline">Plataforma de avaliação presencial</div>
+  </div>
+  <div>
+    <div class="left-headline">Descubra como<br>sua empresa está<br><span>na visão do cliente</span></div>
+    <div class="left-desc">Avaliadores anônimos visitam seu negócio e registram experiências reais. Você acompanha tudo em tempo real.</div>
+  </div>
+  <div class="features">
+    <div class="feature-row">
+      <div class="feature-icon" style="background:rgba(206,163,81,0.12);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#CEA351"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5zm0-8c-1.66 0-3 1.34-3 3s1.34 3 3 3 3-1.34 3-3-1.34-3-3-3z"/></svg>
+      </div>
+      <div><div class="feature-title">Avaliações anônimas reais</div><div class="feature-desc">Mystery shoppers pré-selecionados avaliam sem que ninguém saiba</div></div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon" style="background:rgba(126,155,54,0.12);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#7E9B36"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+      </div>
+      <div><div class="feature-title">Dashboard completo</div><div class="feature-desc">Índice de saúde, ranking, eventos e ações corretivas em um só lugar</div></div>
+    </div>
+    <div class="feature-row">
+      <div class="feature-icon" style="background:rgba(101,85,143,0.12);">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="#6659A0"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      </div>
+      <div><div class="feature-title">Inteligência competitiva</div><div class="feature-desc">Veja como você se compara com outras empresas do mesmo ramo</div></div>
+    </div>
+  </div>
+  <div style="margin-top:auto;font-size:11px;color:rgba(255,255,255,0.2);">© 2025 get5 · Todos os direitos reservados</div>
+</div>
+
+<div class="right">
+  <div class="form-card">
+    <div class="form-title">Bem-vindo de volta</div>
+    <div class="form-sub">Faça login para continuar</div>
+
+
+
+    <div class="field-group">
+      <label class="field-label">Email</label>
+      <input class="field-input" type="email" id="email-input" placeholder="seu@email.com" value="diego@padariareal.com.br">
+    </div>
+    <div class="field-group">
+      <label class="field-label">Senha</label>
+      <input class="field-input" type="password" id="pass-input" placeholder="••••••••" value="12345678">
+    </div>
+    <div class="field-row">
+      <label class="checkbox-label"><input type="checkbox" class="checkbox-input" checked> Manter conectado</label>
+      <a href="#" class="forgot-link">Esqueci a senha</a>
+    </div>
+
+    <button class="btn-login" id="login-btn" onclick="doLogin()">
+      <span class="btn-text">Entrar</span>
+      <div class="spinner"></div>
+    </button>
+
+    <div class="divider">ou entre com conta demo</div>
+
+    <div class="demo-pill" onclick="fillDemo()">
+      <div class="demo-avatar" style="background:#FFF1BF;color:#CEA351;">D</div>
+      <div><div class="demo-name">Diego — Padaria Real</div><div class="demo-email">diego@padariareal.com.br</div></div>
+      <span class="demo-role">Gestor</span>
+    </div>
+
+  </div>
+</div>
+
+<div id="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="tweak-row">
+    <span class="tweak-label">Papel padrão</span>
+    <select class="tweak-select" onchange="setRole(this.value)">
+      <option value="gestor">Gestor</option>
+      <option value="avaliador">Avaliador</option>
+    </select>
+  </div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"defaultRole":"gestor"}/*EDITMODE-END*/;
+function fillDemo() {
+  document.getElementById('email-input').value = 'diego@padariareal.com.br';
+  document.getElementById('pass-input').value = '12345678';
+}
+
+function doLogin() {
+  const btn = document.getElementById('login-btn');
+  btn.classList.add('loading');
+  setTimeout(() => {
+    window.location.href = 'get5-dashboard.html';
+  }, 1100);
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+window.addEventListener('message', e => {
+  if (e.data?.type === '__activate_edit_mode') document.getElementById('tweaks-panel').style.display = 'block';
+  if (e.data?.type === '__deactivate_edit_mode') document.getElementById('tweaks-panel').style.display = 'none';
+});
+window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+</script>
+</body>
+</html>

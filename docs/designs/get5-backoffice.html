@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>get5 — Backoffice</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --gold: #CEA351; --gold-light: #FFF1BF; --gold-mid: #E8C97A;
+    --dark: #27202C; --mid: #42364A; --muted: #75687E;
+    --green: #7E9B36; --green-dark: #365A25; --green-soft: #F0FECF;
+    --red: #E66A63; --red-light: #FDD3D0;
+    --purple: #6659A0; --purple-light: #EDE8F5;
+    --border: #E5E5EA; --surface: #F8F7F9; --white: #fff;
+    --sidebar-w: 220px;
+  }
+  body { font-family: 'Rethink Sans', sans-serif; background: var(--surface); color: var(--dark); min-height: 100vh; display: flex; }
+
+  .sidebar { width: var(--sidebar-w); background: var(--dark); min-height: 100vh; position: fixed; left:0; top:0; display: flex; flex-direction: column; z-index: 100; }
+  .sidebar-logo { padding: 24px 28px 20px; font-size: 36px; font-weight: 800; color: var(--gold); letter-spacing: -1px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 8px; }
+  .sidebar-badge { display: inline-block; background: var(--gold); color: var(--dark); font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 99px; vertical-align: middle; margin-left: 4px; }
+  .sidebar-section { padding: 8px 12px 4px; font-size: 10px; font-weight: 600; color: rgba(255,255,255,0.3); letter-spacing: 0.12em; text-transform: uppercase; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 10px 16px; margin: 2px 8px; border-radius: 10px; cursor: pointer; font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.55); transition: all 0.15s; text-decoration: none; }
+  .nav-item:hover { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.85); }
+  .nav-item.active { background: var(--gold); color: var(--dark); font-weight: 600; }
+  .sidebar-bottom { margin-top: auto; padding: 16px; border-top: 1px solid rgba(255,255,255,0.08); }
+  .user-pill { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: rgba(255,255,255,0.07); }
+  .user-avatar { width: 32px; height: 32px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700; color: var(--dark); flex-shrink: 0; }
+  .user-name { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.8); }
+  .user-role { font-size: 11px; color: rgba(255,255,255,0.35); }
+
+  .main { margin-left: var(--sidebar-w); flex: 1; display: flex; flex-direction: column; }
+  .header { height: 64px; background: var(--white); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 32px; gap: 16px; position: sticky; top: 0; z-index: 50; }
+  .header-title { font-size: 18px; font-weight: 700; }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  .btn-primary { padding: 9px 18px; border-radius: 10px; background: var(--gold); color: var(--dark); font-family: 'Rethink Sans', sans-serif; font-size: 13px; font-weight: 700; border: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: opacity 0.15s; }
+  .btn-primary:hover { opacity: 0.85; }
+  .btn-outline { padding: 8px 16px; border-radius: 10px; border: 1px solid var(--border); font-size: 13px; font-weight: 500; color: var(--mid); cursor: pointer; background: var(--white); font-family: 'Rethink Sans', sans-serif; transition: all 0.15s; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-outline:hover { border-color: var(--gold); color: var(--dark); }
+
+  .page-tabs { display: flex; background: var(--white); border-bottom: 1px solid var(--border); padding: 0 32px; position: sticky; top: 64px; z-index: 40; }
+  .page-tab { padding: 14px 20px; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer; border-bottom: 2px solid transparent; transition: all 0.15s; display: flex; align-items: center; gap: 8px; background: none; border-top: none; border-left: none; border-right: none; font-family: 'Rethink Sans', sans-serif; margin-bottom: -1px; }
+  .page-tab:hover { color: var(--dark); }
+  .page-tab.active { color: var(--gold); border-bottom-color: var(--gold); font-weight: 700; }
+  .tab-count { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: var(--surface); color: var(--muted); }
+  .page-tab.active .tab-count { background: var(--gold-light); color: var(--dark); }
+
+  .page { padding: 28px 32px 48px; }
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  .kpi-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 20px; }
+  .kpi-mini { background: var(--white); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi-mini-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 8px; }
+  .kpi-mini-val { font-size: 28px; font-weight: 800; color: var(--dark); line-height: 1; }
+  .kpi-mini-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .section-title { font-size: 18px; font-weight: 800; }
+  .section-sub { font-size: 13px; color: var(--muted); margin-top: 2px; }
+
+  .search-bar { display: flex; gap: 10px; margin-bottom: 20px; }
+  .search-wrap { flex: 1; position: relative; }
+  .search-wrap svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); }
+  .search-input { width: 100%; height: 40px; border: 1.5px solid var(--border); border-radius: 10px; padding: 0 12px 0 38px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--dark); outline: none; background: var(--white); }
+  .search-input:focus { border-color: var(--gold); }
+  .filter-select { height: 40px; border: 1.5px solid var(--border); border-radius: 10px; padding: 0 32px 0 12px; font-family: 'Inter', sans-serif; font-size: 13px; color: var(--mid); outline: none; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2375687E'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 6px center, var(--white); background-size: 20px; cursor: pointer; }
+
+  .table-wrap { background: var(--white); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  .table { width: 100%; border-collapse: collapse; }
+  .table th { padding: 12px 16px; text-align: left; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; background: var(--surface); border-bottom: 1px solid var(--border); }
+  .table td { padding: 14px 16px; border-bottom: 1px solid var(--border); font-size: 14px; color: var(--dark); vertical-align: middle; }
+  .table tr:last-child td { border-bottom: none; }
+  .table tbody tr { transition: background 0.1s; cursor: pointer; }
+  .table tbody tr:hover { background: var(--surface); }
+
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 99px; }
+  .badge.ativo { background: var(--green-soft); color: var(--green-dark); }
+  .badge.inativo { background: var(--surface); color: var(--muted); border: 1px solid var(--border); }
+  .badge.pendente { background: var(--gold-light); color: #8a6520; }
+  .badge.urgente { background: var(--red-light); color: #b94040; }
+  .badge.resolvida { background: var(--green-soft); color: var(--green-dark); }
+  .badge.media { background: var(--gold-light); color: #8a6520; }
+  .badge.baixa { background: var(--purple-light); color: var(--purple); }
+  .badge.andamento { background: #E8F0FE; color: #1a56db; }
+
+  .person-cell { display: flex; align-items: center; gap: 10px; }
+  .person-name { font-size: 14px; font-weight: 600; }
+  .person-email { font-size: 12px; color: var(--muted); }
+  .av { width: 32px; height: 32px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+
+  .prog-row { display: flex; align-items: center; gap: 8px; }
+  .prog-track { flex: 1; height: 6px; background: var(--border); border-radius: 99px; overflow: hidden; min-width: 80px; }
+  .prog-fill { height: 100%; border-radius: 99px; background: var(--green); }
+  .prog-pct { font-size: 12px; font-weight: 600; width: 34px; text-align: right; }
+
+  /* MODAL */
+  .overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 200; align-items: center; justify-content: center; }
+  .overlay.show { display: flex; }
+  .modal { background: var(--white); border-radius: 20px; width: 520px; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.2); animation: up 0.25s cubic-bezier(0.4,0,0.2,1); }
+  @keyframes up { from { transform: translateY(20px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+  .modal-hd { display: flex; align-items: center; justify-content: space-between; padding: 24px 24px 0; margin-bottom: 20px; }
+  .modal-title { font-size: 20px; font-weight: 800; }
+  .modal-x { width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border); background: none; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .modal-x:hover { background: var(--surface); }
+  .modal-body { padding: 0 24px 24px; }
+  .mf { margin-bottom: 16px; }
+  .ml { font-family: 'Inter', sans-serif; font-size: 12px; font-weight: 500; color: var(--mid); display: block; margin-bottom: 6px; }
+  .mi { width: 100%; height: 44px; border: 1.5px solid var(--border); border-radius: 10px; padding: 0 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--dark); outline: none; }
+  .mi:focus { border-color: var(--gold); }
+  .ms { width: 100%; height: 44px; border: 1.5px solid var(--border); border-radius: 10px; padding: 0 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--dark); outline: none; appearance: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2375687E'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E") no-repeat right 10px center, #fff; background-size: 20px; cursor: pointer; }
+  .mta { width: 100%; border: 1.5px solid var(--border); border-radius: 10px; padding: 12px; font-family: 'Inter', sans-serif; font-size: 14px; color: var(--dark); outline: none; resize: none; }
+  .mta:focus { border-color: var(--gold); }
+  .mft { display: flex; gap: 8px; justify-content: flex-end; padding-top: 16px; border-top: 1px solid var(--border); }
+  .mg2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+  /* DETAIL */
+  .detail-panel { background: var(--white); border: 1px solid var(--border); border-radius: 14px; padding: 24px; margin-top: 20px; display: none; }
+  .detail-panel.open { display: block; }
+  .detail-top { display: flex; align-items: flex-start; gap: 16px; padding-bottom: 20px; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+  .detail-body { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+
+  .comment-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
+  .comment { display: flex; gap: 10px; }
+  .cb { background: var(--surface); border-radius: 0 12px 12px 12px; padding: 10px 14px; flex: 1; }
+  .ca { font-size: 12px; font-weight: 700; }
+  .ct { font-size: 11px; color: var(--muted); margin-left: 8px; }
+  .cm { font-size: 13px; color: var(--mid); margin-top: 4px; line-height: 1.5; }
+  .ci-row { display: flex; gap: 8px; }
+  .ci { flex: 1; height: 40px; border: 1.5px solid var(--border); border-radius: 10px; padding: 0 12px; font-family: 'Inter', sans-serif; font-size: 13px; outline: none; }
+  .ci:focus { border-color: var(--gold); }
+
+  .tl-item { display: flex; gap: 12px; padding: 12px 0; position: relative; }
+  .tl-item:not(:last-child)::after { content: ''; position: absolute; left: 15px; top: 40px; bottom: 0; width: 2px; background: var(--border); }
+  .tl-dot { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; z-index: 1; }
+  .tl-title { font-size: 13px; font-weight: 600; }
+  .tl-time { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+  .plan-item { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; margin-bottom: 8px; }
+  .plan-check { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+  #tweaks-panel { display: none; position: fixed; bottom: 24px; right: 24px; width: 220px; background: var(--white); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 8px 32px rgba(0,0,0,0.12); z-index: 9999; padding: 16px; font-family: 'Rethink Sans', sans-serif; }
+  #tweaks-panel h4 { font-size: 14px; font-weight: 700; margin-bottom: 12px; }
+  .tweak-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .tweak-label { font-size: 12px; color: var(--muted); }
+  .tweak-select { font-family: 'Rethink Sans', sans-serif; font-size: 12px; padding: 4px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--white); cursor: pointer; }
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-logo">get5 <span class="sidebar-badge">ADMIN</span></div>
+  <div class="sidebar-section">Navegação</div>
+  <a class="nav-item" href="get5-dashboard.html">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+    Dashboard
+  </a>
+  <a class="nav-item active">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+    Gestão
+  </a>
+  <a class="nav-item" href="get5-mobile.html">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M17 1.01L7 1c-1.1 0-2 .9-2 2v18c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V3c0-1.1-.9-1.99-2-1.99zM17 19H7V5h10v14z"/></svg>
+    App Mobile
+  </a>
+  <div class="sidebar-bottom">
+    <div class="user-pill">
+      <div class="user-avatar">D</div>
+      <div><div class="user-name">Diego</div><div class="user-role">Super Admin</div></div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="header">
+    <div class="header-title">Gestão</div>
+    <div style="font-size:13px;color:var(--muted);">Padaria Real · Agosto 2024</div>
+    <div class="header-actions">
+      <a href="get5-login.html" class="btn-outline">← Sair</a>
+    </div>
+  </header>
+
+  <div class="page-tabs">
+    <button class="page-tab active" onclick="switchTab(this,'tab-empresas')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 7V3H2v18h20V7H12zM6 19H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4v-2h2v2zm0-4H4V5h2v2zm4 12H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8v-2h2v2zm0-4H8V5h2v2zm10 12h-8v-2h2v-2h-2v-2h2v-2h-2V9h8v10zm-2-8h-2v2h2v-2zm0 4h-2v2h2v-2z"/></svg>
+      Empresas <span class="tab-count">8</span>
+    </button>
+    <button class="page-tab" onclick="switchTab(this,'tab-avaliadores')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+      Avaliadores <span class="tab-count">12</span>
+    </button>
+    <button class="page-tab" onclick="switchTab(this,'tab-acoes')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5 14H7v-2h7v2zm3-4H7v-2h10v2zm0-4H7V7h10v2z"/></svg>
+      Ações Corretivas <span class="tab-count" id="acoes-badge">5</span>
+    </button>
+  </div>
+
+  <div class="page">
+
+    <!-- EMPRESAS -->
+    <div id="tab-empresas" class="tab-content active">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kpi-mini-label">Total empresas</div><div class="kpi-mini-val">8</div><div class="kpi-mini-sub">ativas na plataforma</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Avaliações este mês</div><div class="kpi-mini-val" style="color:var(--green)">47</div><div class="kpi-mini-sub">↑ +12 vs mês anterior</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Média do índice</div><div class="kpi-mini-val" style="color:var(--gold)">68%</div><div class="kpi-mini-sub">de saúde geral</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Ações pendentes</div><div class="kpi-mini-val" style="color:var(--red)">14</div><div class="kpi-mini-sub">aguardando resolução</div></div>
+      </div>
+      <div class="section-header">
+        <div><div class="section-title">Empresas cadastradas</div><div class="section-sub">Gerencie as empresas e acesse seus painéis</div></div>
+        <button class="btn-primary" onclick="openModal('m-empresa')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> Nova empresa
+        </button>
+      </div>
+      <div class="search-bar">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#C5BCC9"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input class="search-input" placeholder="Buscar empresa...">
+        </div>
+        <select class="filter-select"><option>Todos os ramos</option><option>Padaria</option><option>Restaurante</option><option>Farmácia</option></select>
+        <select class="filter-select"><option>Todos os status</option><option>Ativo</option><option>Inativo</option></select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Empresa</th><th>Ramo</th><th>Índice de saúde</th><th>Aval./mês</th><th>Avaliadores</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="openModal('m-empresa-det')">
+              <td><div class="person-cell"><div class="av" style="background:#FFF1BF;color:#CEA351;">PR</div><div><div class="person-name">Padaria Real</div><div class="person-email">diego@padariareal.com.br</div></div></div></td>
+              <td>Padaria</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:73%"></div></div><span class="prog-pct">73%</span></div></td><td>10</td><td>3</td>
+              <td><span class="badge ativo">● Ativo</span></td>
+              <td><a class="btn-outline" href="get5-dashboard.html" onclick="event.stopPropagation()" style="padding:6px 12px;font-size:12px;">Ver painel</a></td>
+            </tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#F0FECF;color:#365A25;">TA</div><div><div class="person-name">Trigo & Arte</div><div class="person-email">contato@trigoarte.com.br</div></div></div></td><td>Padaria</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:88%"></div></div><span class="prog-pct">88%</span></div></td><td>8</td><td>2</td><td><span class="badge ativo">● Ativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Ver painel</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#EDE8F5;color:#6659A0;">CC</div><div><div class="person-name">Café Central</div><div class="person-email">admin@cafecentral.com.br</div></div></div></td><td>Cafeteria</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:61%;background:var(--gold)"></div></div><span class="prog-pct">61%</span></div></td><td>6</td><td>2</td><td><span class="badge ativo">● Ativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Ver painel</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#FDD3D0;color:#b94040;">FM</div><div><div class="person-name">Farmácia Mais</div><div class="person-email">gerencia@farmaciamais.com.br</div></div></div></td><td>Farmácia</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:42%;background:var(--red)"></div></div><span class="prog-pct">42%</span></div></td><td>5</td><td>3</td><td><span class="badge ativo">● Ativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Ver painel</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#E5E5EA;color:#75687E;">RS</div><div><div class="person-name">Restaurante Sol</div><div class="person-email">sol@restaurantesol.com.br</div></div></div></td><td>Restaurante</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:0%"></div></div><span class="prog-pct" style="color:var(--muted)">—</span></div></td><td>0</td><td>0</td><td><span class="badge inativo">● Inativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Ativar</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AVALIADORES -->
+    <div id="tab-avaliadores" class="tab-content">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kpi-mini-label">Avaliadores ativos</div><div class="kpi-mini-val" style="color:var(--green)">9</div><div class="kpi-mini-sub">de 12 cadastrados</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Visitas este mês</div><div class="kpi-mini-val">47</div><div class="kpi-mini-sub">avaliações realizadas</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Pendentes convite</div><div class="kpi-mini-val" style="color:var(--gold)">3</div><div class="kpi-mini-sub">aguardando aceite</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Melhor avaliador</div><div class="kpi-mini-val" style="font-size:18px;">Ana S.</div><div class="kpi-mini-sub">14 visitas no mês</div></div>
+      </div>
+      <div class="section-header">
+        <div><div class="section-title">Avaliadores cadastrados</div><div class="section-sub">Controle os mystery shoppers e seu desempenho</div></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-outline" onclick="openModal('m-convidar')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/></svg>
+            Convidar por e-mail
+          </button>
+          <button class="btn-primary" onclick="openModal('m-avaliador')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+            Novo avaliador
+          </button>
+        </div>
+      </div>
+      <div class="search-bar">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#C5BCC9"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input class="search-input" placeholder="Buscar avaliador...">
+        </div>
+        <select class="filter-select"><option>Todos os status</option><option>Ativo</option><option>Pendente</option><option>Inativo</option></select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Avaliador</th><th>Empresas designadas</th><th>Visitas/mês</th><th>Última visita</th><th>Desempenho</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="person-cell"><div class="av" style="background:#F0FECF;color:#365A25;">AS</div><div><div class="person-name">Ana Silva</div><div class="person-email">ana@avaliadores.get5.com</div></div></div></td><td>Padaria Real, Trigo & Arte</td><td><strong>14</strong></td><td>Hoje, 09:30</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:95%"></div></div><span class="prog-pct">95%</span></div></td><td><span class="badge ativo">● Ativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="openModal('m-aval-det')">Ver detalhes</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#EDE8F5;color:#6659A0;">MC</div><div><div class="person-name">Marcos Costa</div><div class="person-email">marcos@avaliadores.get5.com</div></div></div></td><td>Padaria Real</td><td><strong>9</strong></td><td>Ontem, 14:20</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:78%;background:var(--gold)"></div></div><span class="prog-pct">78%</span></div></td><td><span class="badge ativo">● Ativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Ver detalhes</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#FFF1BF;color:#CEA351;">JF</div><div><div class="person-name">Julia Ferreira</div><div class="person-email">julia@avaliadores.get5.com</div></div></div></td><td>Café Central, Farmácia Mais</td><td><strong>7</strong></td><td>16 abr</td><td><div class="prog-row"><div class="prog-track"><div class="prog-fill" style="width:82%"></div></div><span class="prog-pct">82%</span></div></td><td><span class="badge ativo">● Ativo</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Ver detalhes</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#E5E5EA;color:#75687E;">RL</div><div><div class="person-name">Roberto Lima</div><div class="person-email">roberto@gmail.com</div></div></div></td><td>—</td><td>0</td><td>—</td><td><span style="font-size:12px;color:var(--muted)">Aguardando aceite</span></td><td><span class="badge pendente">● Pendente</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Reenviar</button></td></tr>
+            <tr><td><div class="person-cell"><div class="av" style="background:#E5E5EA;color:#75687E;">CP</div><div><div class="person-name">Carla Pereira</div><div class="person-email">carla@gmail.com</div></div></div></td><td>—</td><td>0</td><td>—</td><td><span style="font-size:12px;color:var(--muted)">Aguardando aceite</span></td><td><span class="badge pendente">● Pendente</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Reenviar</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- AÇÕES CORRETIVAS -->
+    <div id="tab-acoes" class="tab-content">
+      <div class="kpi-row">
+        <div class="kpi-mini"><div class="kpi-mini-label">Total de ações</div><div class="kpi-mini-val">14</div><div class="kpi-mini-sub">criadas este mês</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Resolvidas</div><div class="kpi-mini-val" style="color:var(--green)">9</div><div class="kpi-mini-sub">64% de conclusão</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Em andamento</div><div class="kpi-mini-val" style="color:#1a56db">3</div><div class="kpi-mini-sub">prazo próximo</div></div>
+        <div class="kpi-mini"><div class="kpi-mini-label">Urgentes</div><div class="kpi-mini-val" style="color:var(--red)">2</div><div class="kpi-mini-sub">requerem atenção</div></div>
+      </div>
+      <div class="section-header">
+        <div><div class="section-title">Ações Corretivas</div><div class="section-sub">Problemas identificados e planos de melhoria</div></div>
+        <button class="btn-primary" onclick="openModal('m-acao')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg> Nova ação
+        </button>
+      </div>
+      <div class="search-bar">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="#C5BCC9"><path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input class="search-input" placeholder="Buscar ação...">
+        </div>
+        <select class="filter-select"><option>Todos os status</option><option>Urgente</option><option>Em andamento</option><option>Resolvida</option></select>
+        <select class="filter-select"><option>Todas as empresas</option><option>Padaria Real</option><option>Café Central</option></select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Ação</th><th>Empresa</th><th>Categoria</th><th>Responsável</th><th>Prazo</th><th>Prioridade</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="openDetail()"><td><div><div style="font-size:14px;font-weight:600;">Treinamento de cordialidade</div><div style="font-size:12px;color:var(--muted)">Equipe de caixa não cumprimentou clientes</div></div></td><td>Padaria Real</td><td>Pessoas</td><td><div class="person-cell"><div class="av" style="background:#FFF1BF;color:#CEA351;width:24px;height:24px;font-size:10px;">D</div><span style="font-size:13px;">Diego</span></div></td><td style="color:var(--red);font-weight:600;">25 abr</td><td><span class="badge urgente">Urgente</span></td><td><span class="badge andamento">Em andamento</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="event.stopPropagation();openDetail()">Detalhar</button></td></tr>
+            <tr onclick="openDetail()"><td><div><div style="font-size:14px;font-weight:600;">Revisar processo de pesagem</div><div style="font-size:12px;color:var(--muted)">Fila dupla gerando insatisfação</div></div></td><td>Padaria Real</td><td>Jornada</td><td><div class="person-cell"><div class="av" style="background:#FFF1BF;color:#CEA351;width:24px;height:24px;font-size:10px;">D</div><span style="font-size:13px;">Diego</span></div></td><td>30 abr</td><td><span class="badge media">Média</span></td><td><span class="badge andamento">Em andamento</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="event.stopPropagation();openDetail()">Detalhar</button></td></tr>
+            <tr onclick="openDetail()"><td><div><div style="font-size:14px;font-weight:600;">Comportamento em público</div><div style="font-size:12px;color:var(--muted)">Funcionários brigando na frente de clientes</div></div></td><td>Padaria Real</td><td>Pessoas</td><td><div class="person-cell"><div class="av" style="background:#F0FECF;color:#365A25;width:24px;height:24px;font-size:10px;">AS</div><span style="font-size:13px;">Ana S.</span></div></td><td style="color:var(--red);font-weight:600;">22 abr</td><td><span class="badge urgente">Urgente</span></td><td><span class="badge andamento">Em andamento</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;" onclick="event.stopPropagation();openDetail()">Detalhar</button></td></tr>
+            <tr><td><div><div style="font-size:14px;font-weight:600;">Limpeza dos freezers</div><div style="font-size:12px;color:var(--muted)">Sujeira nos cantos identificada</div></div></td><td>Padaria Real</td><td>Condições</td><td><div class="person-cell"><div class="av" style="background:#FFF1BF;color:#CEA351;width:24px;height:24px;font-size:10px;">D</div><span style="font-size:13px;">Diego</span></div></td><td style="text-decoration:line-through;color:var(--muted)">15 abr</td><td><span class="badge baixa">Baixa</span></td><td><span class="badge resolvida">✓ Resolvida</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Detalhar</button></td></tr>
+            <tr><td><div><div style="font-size:14px;font-weight:600;">Temperatura do ar-condicionado</div><div style="font-size:12px;color:var(--muted)">Ambiente excessivamente frio</div></div></td><td>Padaria Real</td><td>Condições</td><td><div class="person-cell"><div class="av" style="background:#FFF1BF;color:#CEA351;width:24px;height:24px;font-size:10px;">D</div><span style="font-size:13px;">Diego</span></div></td><td style="text-decoration:line-through;color:var(--muted)">10 abr</td><td><span class="badge baixa">Baixa</span></td><td><span class="badge resolvida">✓ Resolvida</span></td><td><button class="btn-outline" style="padding:6px 12px;font-size:12px;">Detalhar</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- DETAIL PANEL -->
+      <div class="detail-panel" id="detail-panel">
+        <div class="detail-top">
+          <div style="width:48px;height:48px;border-radius:12px;background:var(--red-light);display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="var(--red)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          </div>
+          <div style="flex:1;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
+              <div style="font-size:20px;font-weight:800;">Treinamento de cordialidade</div>
+              <span class="badge urgente">Urgente</span>
+              <span class="badge andamento">Em andamento</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted);">Padaria Real · Pessoas · Criada em 12 abr · Prazo: 25 abr · Responsável: Diego</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-outline" onclick="closeDetail()">Fechar</button>
+            <button class="btn-primary" onclick="marcarResolvida()">✓ Marcar como resolvida</button>
+          </div>
+        </div>
+        <div class="detail-body">
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="background:var(--surface);border-radius:12px;padding:20px;">
+              <div style="font-size:14px;font-weight:700;margin-bottom:10px;">Contexto do problema</div>
+              <div style="font-size:14px;color:var(--mid);line-height:1.6;margin-bottom:16px;">Durante avaliação presencial em 08/04, o avaliador identificou que a equipe do caixa não cumprimentou os clientes ao chegar. Funcionários respondiam de forma monossilábica e sem contato visual.</div>
+              <div style="font-size:12px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:10px;">Plano de ação</div>
+              <div class="plan-item" style="background:var(--green-soft);"><div class="plan-check" style="background:var(--green);"><svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/></svg></div><span style="font-size:13px;color:var(--green-dark);">Reunião com gerente agendada para 20/04</span></div>
+              <div class="plan-item" style="background:var(--surface);"><div class="plan-check" style="border:2px solid var(--border);"></div><span style="font-size:13px;color:var(--mid);">Aplicar treinamento de atendimento ao cliente</span></div>
+              <div class="plan-item" style="background:var(--surface);"><div class="plan-check" style="border:2px solid var(--border);"></div><span style="font-size:13px;color:var(--mid);">Reavaliar equipe na próxima visita</span></div>
+            </div>
+            <div style="background:var(--surface);border-radius:12px;padding:20px;">
+              <div style="font-size:14px;font-weight:700;margin-bottom:16px;">Comentários <span style="font-size:12px;color:var(--muted);font-weight:400;">(3)</span></div>
+              <div class="comment-list" id="comment-list">
+                <div class="comment"><div class="av" style="background:#FFF1BF;color:#CEA351;width:28px;height:28px;font-size:11px;flex-shrink:0;margin-top:2px;">D</div><div class="cb"><div><span class="ca">Diego</span><span class="ct">12 abr, 10:30</span></div><div class="cm">Identifiquei esse padrão já na segunda visita. Vou agendar uma conversa com a Marta esta semana.</div></div></div>
+                <div class="comment"><div class="av" style="background:#F0FECF;color:#365A25;width:28px;height:28px;font-size:11px;flex-shrink:0;margin-top:2px;">AS</div><div class="cb"><div><span class="ca">Ana Silva</span><span class="ct">15 abr, 14:15</span></div><div class="cm">Confirmei o mesmo comportamento. Fila grande e nenhum cumprimento.</div></div></div>
+                <div class="comment"><div class="av" style="background:#FFF1BF;color:#CEA351;width:28px;height:28px;font-size:11px;flex-shrink:0;margin-top:2px;">D</div><div class="cb"><div><span class="ca">Diego</span><span class="ct">18 abr, 09:00</span></div><div class="cm">Reunião com a Marta confirmada para 20/04.</div></div></div>
+              </div>
+              <div class="ci-row">
+                <div class="av" style="background:#FFF1BF;color:#CEA351;width:28px;height:28px;font-size:11px;flex-shrink:0;">D</div>
+                <input class="ci" id="ci" placeholder="Adicionar comentário..." onkeydown="if(event.key==='Enter')addComment()">
+                <button class="btn-primary" style="padding:8px 14px;" onclick="addComment()">Enviar</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:16px;">
+            <div style="background:var(--surface);border-radius:12px;padding:20px;">
+              <div style="font-size:13px;font-weight:700;margin-bottom:16px;">Detalhes</div>
+              <div style="margin-bottom:12px;"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;">Empresa</div><div style="font-size:14px;font-weight:600;">Padaria Real</div></div>
+              <div style="margin-bottom:12px;"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;">Responsável</div><select class="ms" style="height:36px;font-size:13px;"><option>Diego</option><option>Ana Silva</option><option>Marcos Costa</option></select></div>
+              <div style="margin-bottom:12px;"><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;">Prazo</div><input type="date" class="mi" value="2024-04-25" style="height:36px;font-size:13px;"></div>
+              <div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;">Prioridade</div><select class="ms" style="height:36px;font-size:13px;"><option>Urgente</option><option>Média</option><option>Baixa</option></select></div>
+            </div>
+            <div style="background:var(--surface);border-radius:12px;padding:20px;">
+              <div style="font-size:13px;font-weight:700;margin-bottom:16px;">Histórico</div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--red-light);"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--red)"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg></div><div><div class="tl-title">Ação criada</div><div class="tl-time">12 abr · Diego</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:var(--gold-light);"><svg width="14" height="14" viewBox="0 0 24 24" fill="var(--gold)"><path d="M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11 11-7.5c-1.73-4.39-6-7.5-11-7.5zM12 17c-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5-2.24 5-5 5z"/></svg></div><div><div class="tl-title">Confirmada por Ana Silva</div><div class="tl-time">15 abr · Avaliação</div></div></div>
+              <div class="tl-item"><div class="tl-dot" style="background:#E8F0FE;"><svg width="14" height="14" viewBox="0 0 24 24" fill="#1a56db"><path d="M17 12h-5v5h5v-5zM16 1v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2h-1V1h-2z"/></svg></div><div><div class="tl-title">Reunião agendada para 20/04</div><div class="tl-time">18 abr · Diego</div></div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALS -->
+<div class="overlay" id="m-empresa"><div class="modal"><div class="modal-hd"><div class="modal-title">Nova empresa</div><button class="modal-x" onclick="closeModal('m-empresa')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#75687E"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div><div class="modal-body"><div class="mf"><label class="ml">Nome da empresa</label><input class="mi" placeholder="Ex: Padaria Real"></div><div class="mf"><label class="ml">Ramo</label><select class="ms"><option>Padaria</option><option>Restaurante</option><option>Farmácia</option><option>Cafeteria</option></select></div><div class="mf"><label class="ml">E-mail do gestor</label><input class="mi" type="email" placeholder="gestor@empresa.com"></div><div class="mf"><label class="ml">Endereço</label><input class="mi" placeholder="Rua, número, cidade"></div><div class="mg2"><div class="mf"><label class="ml">Meta de saúde (%)</label><input class="mi" type="number" value="80"></div><div class="mf"><label class="ml">Visitas/mês</label><input class="mi" type="number" value="4"></div></div><div class="mft"><button class="btn-outline" onclick="closeModal('m-empresa')">Cancelar</button><button class="btn-primary" onclick="closeModal('m-empresa')">Criar empresa</button></div></div></div></div>
+
+<div class="overlay" id="m-empresa-det"><div class="modal"><div class="modal-hd"><div class="modal-title">Padaria Real</div><button class="modal-x" onclick="closeModal('m-empresa-det')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#75687E"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div><div class="modal-body"><div class="mf"><label class="ml">Nome</label><input class="mi" value="Padaria Real"></div><div class="mf"><label class="ml">Ramo</label><select class="ms"><option>Padaria</option></select></div><div class="mf"><label class="ml">E-mail do gestor</label><input class="mi" value="diego@padariareal.com.br"></div><div class="mg2"><div class="mf"><label class="ml">Meta (%)</label><input class="mi" type="number" value="80"></div><div class="mf"><label class="ml">Visitas/mês</label><input class="mi" type="number" value="4"></div></div><div class="mft"><button style="margin-right:auto;padding:8px 16px;border-radius:10px;border:1px solid var(--red-light);font-size:13px;color:var(--red);cursor:pointer;background:#fff;font-family:'Rethink Sans',sans-serif;" onclick="closeModal('m-empresa-det')">Desativar</button><button class="btn-outline" onclick="closeModal('m-empresa-det')">Cancelar</button><button class="btn-primary" onclick="closeModal('m-empresa-det')">Salvar</button></div></div></div></div>
+
+<div class="overlay" id="m-avaliador"><div class="modal"><div class="modal-hd"><div class="modal-title">Novo avaliador</div><button class="modal-x" onclick="closeModal('m-avaliador')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#75687E"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div><div class="modal-body"><div class="mg2"><div class="mf"><label class="ml">Nome completo</label><input class="mi" placeholder="Nome"></div><div class="mf"><label class="ml">Telefone</label><input class="mi" placeholder="(11) 99999-9999"></div></div><div class="mf"><label class="ml">E-mail</label><input class="mi" type="email" placeholder="avaliador@email.com"></div><div class="mf"><label class="ml">Empresas designadas</label><select class="ms" multiple style="height:80px;padding:8px;font-size:13px;"><option>Padaria Real</option><option>Trigo & Arte</option><option>Café Central</option></select></div><div class="mft"><button class="btn-outline" onclick="closeModal('m-avaliador')">Cancelar</button><button class="btn-primary" onclick="closeModal('m-avaliador')">Cadastrar e convidar</button></div></div></div></div>
+
+<div class="overlay" id="m-aval-det"><div class="modal"><div class="modal-hd"><div class="modal-title">Ana Silva</div><button class="modal-x" onclick="closeModal('m-aval-det')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#75687E"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div><div class="modal-body"><div style="display:flex;align-items:center;gap:14px;padding:16px;background:var(--green-soft);border-radius:12px;margin-bottom:20px;"><div class="av" style="background:#fff;color:#365A25;width:48px;height:48px;font-size:18px;">AS</div><div><div style="font-size:18px;font-weight:800;">Ana Silva</div><div style="font-size:13px;color:var(--green-dark);">Avaliadora ativa · 14 visitas este mês</div></div><span class="badge ativo" style="margin-left:auto;">● Ativo</span></div><div class="mg2"><div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;">Desempenho</div><div style="font-size:22px;font-weight:800;color:var(--green-dark);">95%</div></div><div><div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:4px;">Última visita</div><div style="font-size:16px;font-weight:700;">Hoje, 09:30</div></div></div><div class="mf" style="margin-top:16px;"><label class="ml">Empresas designadas</label><select class="ms" multiple style="height:80px;padding:8px;font-size:13px;"><option selected>Padaria Real</option><option selected>Trigo & Arte</option><option>Café Central</option></select></div><div class="mft"><button class="btn-outline" onclick="closeModal('m-aval-det')">Fechar</button><button class="btn-primary" onclick="closeModal('m-aval-det')">Salvar</button></div></div></div></div>
+
+<div class="overlay" id="m-convidar"><div class="modal"><div class="modal-hd"><div class="modal-title">Convidar avaliador</div><button class="modal-x" onclick="closeModal('m-convidar')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#75687E"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div><div class="modal-body"><div style="background:var(--gold-light);border-radius:12px;padding:14px;margin-bottom:20px;font-size:13px;color:#7a5b1a;">O avaliador receberá um e-mail para criar sua conta e começar a avaliar.</div><div class="mf"><label class="ml">E-mail do avaliador</label><input class="mi" type="email" placeholder="avaliador@email.com"></div><div class="mf"><label class="ml">Empresa para avaliar</label><select class="ms"><option>Padaria Real</option><option>Trigo & Arte</option><option>Café Central</option></select></div><div class="mft"><button class="btn-outline" onclick="closeModal('m-convidar')">Cancelar</button><button class="btn-primary" onclick="closeModal('m-convidar')">Enviar convite</button></div></div></div></div>
+
+<div class="overlay" id="m-acao"><div class="modal"><div class="modal-hd"><div class="modal-title">Nova ação corretiva</div><button class="modal-x" onclick="closeModal('m-acao')"><svg width="16" height="16" viewBox="0 0 24 24" fill="#75687E"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button></div><div class="modal-body"><div class="mf"><label class="ml">Título</label><input class="mi" placeholder="Ex: Treinamento de atendimento"></div><div class="mf"><label class="ml">Descrição do problema</label><textarea class="mta" rows="3" placeholder="Descreva o problema identificado..."></textarea></div><div class="mg2"><div class="mf"><label class="ml">Empresa</label><select class="ms"><option>Padaria Real</option><option>Trigo & Arte</option></select></div><div class="mf"><label class="ml">Categoria</label><select class="ms"><option>Pessoas</option><option>Condições físicas</option><option>Jornada de compra</option></select></div></div><div class="mg2"><div class="mf"><label class="ml">Responsável</label><select class="ms"><option>Diego</option><option>Ana Silva</option></select></div><div class="mf"><label class="ml">Prazo</label><input class="mi" type="date"></div></div><div class="mf"><label class="ml">Prioridade</label><select class="ms"><option>Urgente</option><option>Média</option><option>Baixa</option></select></div><div class="mft"><button class="btn-outline" onclick="closeModal('m-acao')">Cancelar</button><button class="btn-primary" onclick="closeModal('m-acao')">Criar ação</button></div></div></div></div>
+
+<div id="tweaks-panel">
+  <h4>Tweaks</h4>
+  <div class="tweak-row">
+    <span class="tweak-label">Aba inicial</span>
+    <select class="tweak-select" onchange="switchTabByName(this.value)">
+      <option value="tab-empresas">Empresas</option>
+      <option value="tab-avaliadores">Avaliadores</option>
+      <option value="tab-acoes">Ações</option>
+    </select>
+  </div>
+</div>
+
+<script>
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{"initialTab":"tab-empresas"}/*EDITMODE-END*/;
+
+function switchTab(btn, id) {
+  document.querySelectorAll('.page-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById(id).classList.add('active');
+  document.getElementById('detail-panel').classList.remove('open');
+}
+function switchTabByName(id) {
+  const btn = [...document.querySelectorAll('.page-tab')].find(b => b.getAttribute('onclick')?.includes(id));
+  if (btn) switchTab(btn, id);
+}
+function openModal(id) { document.getElementById(id).classList.add('show'); }
+function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+document.querySelectorAll('.overlay').forEach(o => o.addEventListener('click', e => { if (e.target === o) o.classList.remove('show'); }));
+
+function openDetail() {
+  const p = document.getElementById('detail-panel');
+  p.classList.add('open');
+  setTimeout(() => p.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 50);
+}
+function closeDetail() { document.getElementById('detail-panel').classList.remove('open'); }
+function marcarResolvida() {
+  closeDetail();
+  const b = document.getElementById('acoes-badge');
+  b.textContent = Math.max(0, parseInt(b.textContent) - 1);
+}
+function addComment() {
+  const input = document.getElementById('ci');
+  if (!input.value.trim()) return;
+  const list = document.getElementById('comment-list');
+  const el = document.createElement('div');
+  el.className = 'comment';
+  el.innerHTML = `<div class="av" style="background:#FFF1BF;color:#CEA351;width:28px;height:28px;font-size:11px;flex-shrink:0;margin-top:2px;">D</div><div class="cb"><div><span class="ca">Diego</span><span class="ct">agora</span></div><div class="cm">${input.value}</div></div>`;
+  list.appendChild(el);
+  input.value = '';
+}
+window.addEventListener('message', e => {
+  if (e.data?.type === '__activate_edit_mode') document.getElementById('tweaks-panel').style.display = 'block';
+  if (e.data?.type === '__deactivate_edit_mode') document.getElementById('tweaks-panel').style.display = 'none';
+});
+window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+</script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Concorrência</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.comp-row { display:flex; align-items:center; gap:14px; padding:14px 18px; border-bottom:1px solid var(--border); }
+.comp-row:last-child { border-bottom:none; }
+.comp-row.you { background:var(--gold-light); }
+.comp-row.you .comp-name { color:var(--dark); font-weight:800; }
+.comp-rank { font-size:18px; font-weight:800; width:30px; text-align:center; }
+.comp-name { font-size:13px; font-weight:700; }
+.comp-addr { font-size:11px; color:var(--muted); margin-top:2px; }
+.comp-bar { width:140px; height:8px; background:var(--surface); border-radius:99px; overflow:hidden; }
+.comp-fill { height:100%; }
+.comp-score { font-size:16px; font-weight:800; width:48px; text-align:right; }
+.dim-comp { display:grid; grid-template-columns:140px repeat(4,1fr); gap:8px; align-items:center; padding:10px 18px; border-bottom:1px solid var(--border); }
+.dim-comp:last-child { border-bottom:none; }
+.dim-comp-h { background:var(--surface); font-size:10px; font-weight:700; color:var(--muted); text-transform:uppercase; letter-spacing:0.05em; padding:8px 18px; }
+.dim-cell { font-size:13px; font-weight:700; text-align:center; padding:6px 0; border-radius:6px; }
+.dim-cell.g { background:var(--green-soft); color:var(--green-dark); }
+.dim-cell.m { background:var(--gold-light); color:#7a5b1a; }
+.dim-cell.b { background:var(--red-light); color:var(--red-dark); }
+.dim-cell.you { background:var(--dark); color:var(--gold); }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('concorrencia'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Concorrência</div><div class="page-sub">Onde você está em relação à concorrência local — Bela Vista, SP</div></div>
+    <div class="toolbar"><button class="btn-sm">Região: 1km ▾</button><button class="btn-sm">Período ▾</button></div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-gold"><div class="kpi-label">Sua posição</div><div class="kpi-val">2º<span class="kpi-unit"> de 5</span></div><div class="kpi-delta up">↑ 1 posição</div></div>
+    <div class="kpi c-green"><div class="kpi-label">Seu score</div><div class="kpi-val">73<span class="kpi-unit">%</span></div><div class="kpi-sub">Líder: 81%</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Média do setor</div><div class="kpi-val">68<span class="kpi-unit">%</span></div><div class="kpi-delta up">+5 acima</div></div>
+    <div class="kpi c-red"><div class="kpi-label">Distância da líder</div><div class="kpi-val">8<span class="kpi-unit">pts</span></div><div class="kpi-sub">Padaria do Zé</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">🏆 Ranking local</div><div class="card-sub">Padarias na Bela Vista, SP — score consolidado</div></div></div>
+    <div class="comp-row"><div class="comp-rank" style="color:var(--green-dark);">1º</div><div class="avc" style="background:var(--green);">PZ</div><div style="flex:1;"><div class="comp-name">Padaria do Zé</div><div class="comp-addr">R. da Consolação, 880</div></div><div class="comp-bar"><div class="comp-fill" style="width:81%;background:var(--green);"></div></div><div class="comp-score" style="color:var(--green-dark);">81%</div></div>
+    <div class="comp-row you"><div class="comp-rank" style="color:var(--dark);">2º</div><div class="avc" style="background:var(--gold);">PR</div><div style="flex:1;"><div class="comp-name">Padaria Real (você)</div><div class="comp-addr">Av. Paulista, 1234</div></div><div class="comp-bar"><div class="comp-fill" style="width:73%;background:var(--gold);"></div></div><div class="comp-score" style="color:var(--dark);">73%</div></div>
+    <div class="comp-row"><div class="comp-rank" style="color:var(--muted);">3º</div><div class="avc" style="background:var(--purple);">DV</div><div style="flex:1;"><div class="comp-name">Doce Vida</div><div class="comp-addr">R. Augusta, 2200</div></div><div class="comp-bar"><div class="comp-fill" style="width:69%;background:var(--gold);"></div></div><div class="comp-score">69%</div></div>
+    <div class="comp-row"><div class="comp-rank" style="color:var(--muted);">4º</div><div class="avc" style="background:var(--blue);">PF</div><div style="flex:1;"><div class="comp-name">Pão Francês Express</div><div class="comp-addr">Al. Santos, 1450</div></div><div class="comp-bar"><div class="comp-fill" style="width:61%;background:var(--gold);"></div></div><div class="comp-score">61%</div></div>
+    <div class="comp-row"><div class="comp-rank" style="color:var(--muted);">5º</div><div class="avc" style="background:var(--red);">CB</div><div style="flex:1;"><div class="comp-name">Casa do Bolo</div><div class="comp-addr">R. Bela Cintra, 90</div></div><div class="comp-bar"><div class="comp-fill" style="width:54%;background:var(--red);"></div></div><div class="comp-score" style="color:var(--red-dark);">54%</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-hd"><div><div class="card-title">📊 Comparativo por dimensão</div><div class="card-sub">Top 4 — onde você se destaca e onde precisa avançar</div></div></div>
+    <div class="dim-comp dim-comp-h"><div>Dimensão</div><div>Pad. do Zé</div><div>Você</div><div>Doce Vida</div><div>Pão Francês</div></div>
+    <div class="dim-comp"><div style="font-size:12px;font-weight:600;">🥖 Produto</div><div class="dim-cell g">88%</div><div class="dim-cell you">85%</div><div class="dim-cell g">82%</div><div class="dim-cell m">71%</div></div>
+    <div class="dim-comp"><div style="font-size:12px;font-weight:600;">👥 Atendimento</div><div class="dim-cell g">86%</div><div class="dim-cell you" style="background:var(--red-dark);">54%</div><div class="dim-cell m">68%</div><div class="dim-cell m">64%</div></div>
+    <div class="dim-comp"><div style="font-size:12px;font-weight:600;">🏠 Espaço</div><div class="dim-cell m">76%</div><div class="dim-cell you">78%</div><div class="dim-cell m">72%</div><div class="dim-cell m">66%</div></div>
+    <div class="dim-comp"><div style="font-size:12px;font-weight:600;">⏱ Velocidade</div><div class="dim-cell g">82%</div><div class="dim-cell you">68%</div><div class="dim-cell m">61%</div><div class="dim-cell g">79%</div></div>
+    <div class="dim-comp"><div style="font-size:12px;font-weight:600;">💳 Pagamento</div><div class="dim-cell m">74%</div><div class="dim-cell you">72%</div><div class="dim-cell g">81%</div><div class="dim-cell m">58%</div></div>
+    <div class="dim-comp"><div style="font-size:12px;font-weight:600;">💬 Digital</div><div class="dim-cell m">68%</div><div class="dim-cell you">78%</div><div class="dim-cell b">42%</div><div class="dim-cell m">62%</div></div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title" style="color:var(--green-dark);">🟢 Onde você lidera</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:var(--mid);"><strong>Canal Digital:</strong> +10 pts acima da Padaria do Zé. Aproveite para atrair clientes deles via WhatsApp.</div>
+        <div style="font-size:12px;color:var(--mid);"><strong>Espaço físico:</strong> melhor avaliado entre as 5 — fotos da loja são um diferencial.</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title" style="color:var(--red-dark);">🔴 Onde você fica para trás</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:8px;">
+        <div style="font-size:12px;color:var(--mid);"><strong>Atendimento:</strong> 32 pts abaixo da líder. Concorrente investe em treinamento mensal.</div>
+        <div style="font-size:12px;color:var(--mid);"><strong>Velocidade:</strong> 14 pts atrás — fila grande no caixa em horário de pico.</div>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>

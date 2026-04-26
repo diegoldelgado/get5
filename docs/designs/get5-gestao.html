@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>get5 — Gestão</title>
+<link href="https://fonts.googleapis.com/css2?family=Rethink+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="get5-shared.css">
+<style>
+.task-row { display:flex; gap:12px; padding:12px 18px; border-bottom:1px solid var(--border); align-items:flex-start; }
+.task-row:last-child { border-bottom:none; }
+.task-check { width:20px; height:20px; border-radius:6px; border:2px solid var(--border); flex-shrink:0; cursor:pointer; display:flex; align-items:center; justify-content:center; margin-top:2px; }
+.task-check.done { background:var(--green); border-color:var(--green); color:#fff; }
+.task-check.prog { background:var(--blue); border-color:var(--blue); color:#fff; }
+.task-title { font-size:13px; font-weight:600; color:var(--dark); }
+.task-title.done { text-decoration:line-through; color:var(--muted); }
+.task-meta { display:flex; gap:6px; align-items:center; margin-top:4px; flex-wrap:wrap; font-size:11px; color:var(--muted); }
+.team-row { display:flex; align-items:center; gap:12px; padding:12px 18px; border-bottom:1px solid var(--border); }
+.team-row:last-child { border-bottom:none; }
+.role-tag { font-size:10px; font-weight:700; padding:2px 7px; border-radius:99px; }
+.role-tag.adm { background:var(--gold-light); color:#7a5b1a; }
+.role-tag.ger { background:var(--purple-light); color:var(--purple); }
+.role-tag.col { background:var(--blue-light); color:#1a56db; }
+</style></head><body>
+<script src="get5-shell.js"></script><script>document.write(GET5_SIDEBAR('gestao'));</script>
+
+<div class="main">
+<script>document.write(GET5_HEADER());</script>
+
+<div class="page">
+  <div class="page-hd">
+    <div><div class="page-title">Gestão</div><div class="page-sub">Plano de ações, equipe, lojas e configurações da operação</div></div>
+    <div class="toolbar"><button class="btn-sm btn-dark">+ Nova ação</button></div>
+  </div>
+
+  <div class="g4">
+    <div class="kpi c-gold"><div class="kpi-label">Ações abertas</div><div class="kpi-val">14</div><div class="kpi-sub">5 críticas</div></div>
+    <div class="kpi c-green"><div class="kpi-label">Concluídas (mês)</div><div class="kpi-val">23</div><div class="kpi-delta up">↑ 6 vs mês ant.</div></div>
+    <div class="kpi c-blue"><div class="kpi-label">Equipe</div><div class="kpi-val">8</div><div class="kpi-sub">2 administradores</div></div>
+    <div class="kpi c-purple"><div class="kpi-label">Lojas ativas</div><div class="kpi-val">4</div><div class="kpi-sub">1 em onboarding</div></div>
+  </div>
+
+  <div class="g21">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">✅ Plano de ação</div><div class="card-sub">Tarefas geradas a partir das avaliações</div></div><div class="sec-nav"><button class="snb active">Abertas</button><button class="snb">Em progresso</button><button class="snb">Concluídas</button></div></div>
+      <div class="task-row"><div class="task-check"></div><div style="flex:1;"><div class="task-title">Treinamento de cordialidade — equipe Paulista</div><div class="task-meta"><span class="badge neg">Crítico</span><span>Vence 30/abr</span><span>· Atribuído a Marina</span></div></div><div class="avc" style="background:var(--green);">M</div></div>
+      <div class="task-row"><div class="task-check prog">▶</div><div style="flex:1;"><div class="task-title">Revisar processo de pesagem no caixa</div><div class="task-meta"><span class="badge warn">Alta</span><span>Em progresso · 60%</span><span>· Diego</span></div></div><div class="avc" style="background:var(--gold);">D</div></div>
+      <div class="task-row"><div class="task-check"></div><div style="flex:1;"><div class="task-title">Manutenção do ar-condicionado — Paulista</div><div class="task-meta"><span class="badge neg">Crítico</span><span>Vence 28/abr</span><span>· Diego</span></div></div><div class="avc" style="background:var(--gold);">D</div></div>
+      <div class="task-row"><div class="task-check prog">▶</div><div style="flex:1;"><div class="task-title">Reduzir tempo de resposta no Facebook</div><div class="task-meta"><span class="badge warn">Alta</span><span>Em progresso · 30%</span><span>· Lucas</span></div></div><div class="avc" style="background:var(--purple);">L</div></div>
+      <div class="task-row"><div class="task-check"></div><div style="flex:1;"><div class="task-title">Reorganizar vitrine — destacar pão de fermentação natural</div><div class="task-meta"><span class="badge info">Média</span><span>Vence 05/mai</span></div></div></div>
+      <div class="task-row"><div class="task-check done">✓</div><div style="flex:1;"><div class="task-title done">Padronizar uniforme — todas as lojas</div><div class="task-meta"><span class="badge pos">Concluída</span><span>Encerrada 22/abr</span></div></div></div>
+      <div class="task-row"><div class="task-check done">✓</div><div style="flex:1;"><div class="task-title done">Treinamento PDV novos colaboradores</div><div class="task-meta"><span class="badge pos">Concluída</span><span>Encerrada 18/abr</span></div></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">👥 Equipe</div></div><button class="btn-sm">+ Convidar</button></div>
+      <div class="team-row"><div class="avc" style="background:var(--gold);">D</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Diego Souza</div><div style="font-size:11px;color:var(--muted);">diego@padariareal.com</div></div><span class="role-tag adm">Admin</span></div>
+      <div class="team-row"><div class="avc" style="background:var(--green);">M</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Marina Silva</div><div style="font-size:11px;color:var(--muted);">Gerente — Paulista</div></div><span class="role-tag ger">Gerente</span></div>
+      <div class="team-row"><div class="avc" style="background:var(--purple);">L</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Lucas Pinto</div><div style="font-size:11px;color:var(--muted);">Gerente — Vila Nova</div></div><span class="role-tag ger">Gerente</span></div>
+      <div class="team-row"><div class="avc" style="background:var(--red);">A</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Ana Rocha</div><div style="font-size:11px;color:var(--muted);">Marketing</div></div><span class="role-tag col">Colab</span></div>
+      <div class="team-row"><div class="avc" style="background:var(--blue);">P</div><div style="flex:1;"><div style="font-size:13px;font-weight:700;">Pedro Lima</div><div style="font-size:11px;color:var(--muted);">Operações</div></div><span class="role-tag col">Colab</span></div>
+      <div class="team-row"><div class="avc" style="background:var(--gold);">+3</div><div style="flex:1;font-size:11px;color:var(--muted);">+ 3 outros membros</div></div>
+    </div>
+  </div>
+
+  <div class="g2">
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">🏢 Lojas</div><div class="card-sub">Configurações por unidade</div></div><button class="btn-sm">+ Nova loja</button></div>
+      <table class="tbl">
+        <thead><tr><th>Loja</th><th>Endereço</th><th>Status</th><th>Avaliações (mês)</th><th>Score</th><th></th></tr></thead>
+        <tbody>
+          <tr><td><strong>Paulista</strong></td><td>Av. Paulista, 1234</td><td><span class="badge pos">Ativa</span></td><td>42</td><td><strong style="color:var(--green-dark);">76%</strong></td><td><button class="btn-sm">Configurar</button></td></tr>
+          <tr><td><strong>Vila Nova</strong></td><td>R. Itapeva, 88</td><td><span class="badge pos">Ativa</span></td><td>28</td><td><strong style="color:#7a5b1a;">68%</strong></td><td><button class="btn-sm">Configurar</button></td></tr>
+          <tr><td><strong>Trigo & Arte</strong></td><td>R. Augusta, 5021</td><td><span class="badge pos">Ativa</span></td><td>18</td><td><strong style="color:var(--red-dark);">58%</strong></td><td><button class="btn-sm">Configurar</button></td></tr>
+          <tr><td><strong>Café Central</strong></td><td>Largo do Café, 12</td><td><span class="badge warn">Onboarding</span></td><td>10</td><td><strong>—</strong></td><td><button class="btn-sm">Configurar</button></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-hd"><div><div class="card-title">⚙️ Configurações</div></div></div>
+      <div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:2px;">
+        <a href="get5-cfg-modelos.html" class="task-row" style="cursor:pointer;text-decoration:none;color:inherit;"><div style="flex:1;"><div class="task-title">📋 Modelos de avaliação</div><div class="task-meta">3 modelos ativos · 1 rascunho</div></div><span style="color:var(--muted);">→</span></a>
+        <a href="get5-cfg-jornada.html" class="task-row" style="cursor:pointer;text-decoration:none;color:inherit;"><div style="flex:1;"><div class="task-title">🛤 Etapas da jornada</div><div class="task-meta">6 etapas configuradas</div></div><span style="color:var(--muted);">→</span></a>
+        <a href="get5-cfg-integracoes.html" class="task-row" style="cursor:pointer;text-decoration:none;color:inherit;"><div style="flex:1;"><div class="task-title">📲 Integrações</div><div class="task-meta">WhatsApp · Instagram · Facebook</div></div><span style="color:var(--muted);">→</span></a>
+        <a href="get5-cfg-alertas.html" class="task-row" style="cursor:pointer;text-decoration:none;color:inherit;"><div style="flex:1;"><div class="task-title">🔔 Alertas e notificações</div><div class="task-meta">5 regras ativas</div></div><span style="color:var(--muted);">→</span></a>
+        <a href="get5-cfg-plano.html" class="task-row" style="cursor:pointer;text-decoration:none;color:inherit;"><div style="flex:1;"><div class="task-title">💳 Plano e cobrança</div><div class="task-meta">Plano Pro · próxima R$ 480 em 05/mai</div></div><span style="color:var(--muted);">→</span></a>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+</body></html>
